@@ -392,3 +392,31 @@ def test_numerical_accuracy_functions():
     assert prntr.doprint(expm1(x)) == 'numpy.expm1(x)'
     assert prntr.doprint(log1p(x)) == 'numpy.log1p(x)'
     assert prntr.doprint(cosm1(x)) == 'scipy.special.cosm1(x)'
+
+
+def test_Min_Max():
+    from sympy.functions.elementary.miscellaneous import Min, Max
+    from sympy.functions import sin, cos
+
+    # Test Min with 2 arguments
+    assert pycode(Min(x, y)) == 'min(x, y)'
+
+    # Test Max with 2 arguments
+    assert pycode(Max(x, y)) == 'max(x, y)'
+
+    # Test Min with 3 arguments
+    assert pycode(Min(x, y, z)) == 'min(x, y, z)'
+
+    # Test Max with 3 arguments
+    assert pycode(Max(x, y, z)) == 'max(x, y, z)'
+
+    # Test Min with expressions
+    assert pycode(Min(sin(x), cos(y))) == 'min(math.sin(x), math.cos(y))'
+
+    # Test Max with expressions
+    assert pycode(Max(x**2, y**3)) == 'max(x**2, y**3)'
+
+    # Test with PythonCodePrinter directly
+    prntr = PythonCodePrinter()
+    assert prntr.doprint(Min(x, y)) == 'min(x, y)'
+    assert prntr.doprint(Max(x, y)) == 'max(x, y)'
