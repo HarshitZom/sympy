@@ -1142,3 +1142,68 @@ def test_sign_assumptions():
     assert sech(p).is_positive is True
     assert coth(n).is_negative is True
     assert coth(p).is_positive is True
+
+
+def test_hyperbolic_piecewise_subs():
+    """Test that subs() works with hyperbolic functions and Piecewise expressions.
+
+    This test addresses the issue where using subs() with certain expressions
+    containing hyperbolic functions (sinh, cosh, tanh) with Piecewise arguments
+    would raise PolynomialError when symbols have real assumptions.
+
+    The issue occurs when:
+    - Symbols have real=True assumption
+    - Expression contains hyperbolic function with Piecewise argument
+    - The Piecewise expression is divided by another symbol
+    - A substitution like {1: 1.0} is applied
+
+    See: https://github.com/sympy/sympy/issues/...
+    """
+    from sympy import Piecewise, exp, sinh, cosh, tanh
+    from sympy.core.cache import clear_cache
+
+    # Test with sinh
+    clear_cache()
+    x, y, z = symbols('x y z', real=True)
+    expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+    # This should not raise PolynomialError
+    result = expr.subs({1: 1.0})
+    assert result == exp(sinh(z**(-1.0)*Piecewise((x, x < y), (y, True))))
+
+    # Test with cosh
+    clear_cache()
+    x, y, z = symbols('x y z', real=True)
+    expr = exp(cosh(Piecewise((x, y > x), (y, True)) / z))
+    # This should not raise PolynomialError
+    result = expr.subs({1: 1.0})
+    assert result == exp(cosh(z**(-1.0)*Piecewise((x, x < y), (y, True))))
+
+    # Test with tanh
+    clear_cache()
+    x, y, z = symbols('x y z', real=True)
+    expr = exp(tanh(Piecewise((x, y > x), (y, True)) / z))
+    # This should not raise PolynomialError
+    result = expr.subs({1: 1.0})
+    assert result == exp(tanh(z**(-1.0)*Piecewise((x, x < y), (y, True))))
+
+    # Test without real assumptions (should also work)
+    clear_cache()
+    x, y, z = symbols('x y z')
+    expr = exp(sinh(Piecewise((x, y > x), (y, True)) / z))
+    result = expr.subs({1: 1.0})
+    assert result == exp(sinh(z**(-1.0)*Piecewise((x, x < y), (y, True))))
+
+    # Test without division (should work as before)
+    clear_cache()
+    x, y, z = symbols('x y z', real=True)
+    expr = exp(sinh(Piecewise((x, y > x), (y, True))))
+    result = expr.subs({1: 1.0})
+    assert result == exp(sinh(Piecewise((x, x < y), (y, True))))
+
+    # Test without exp (should work as before)
+    clear_cache()
+    x, y, z = symbols('x y z', real=True)
+    expr = sinh(Piecewise((x, y > x), (y, True)) / z)
+    result = expr.subs({1: 1.0})
+    assert result == sinh(z**(-1.0)*Piecewise((x, x < y), (y, True)))
+

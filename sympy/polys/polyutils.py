@@ -230,6 +230,8 @@ def _parallel_dict_from_expr_if_gens(exprs, opt):
 
 def _parallel_dict_from_expr_no_gens(exprs, opt):
     """Transform expressions into a multinomial form and figure out generators. """
+    from sympy.functions.elementary.piecewise import Piecewise
+
     if opt.domain is not None:
         def _is_coeff(factor):
             return factor in opt.domain
@@ -266,8 +268,12 @@ def _parallel_dict_from_expr_no_gens(exprs, opt):
                     else:
                         base, exp = decompose_power_rat(factor)
 
-                    elements[base] = elements.setdefault(base, 0) + exp
-                    gens.add(base)
+                    # Treat Piecewise expressions as coefficients, not generators
+                    if isinstance(base, Piecewise):
+                        coeff.append(factor)
+                    else:
+                        elements[base] = elements.setdefault(base, 0) + exp
+                        gens.add(base)
 
             terms.append((coeff, elements))
 
