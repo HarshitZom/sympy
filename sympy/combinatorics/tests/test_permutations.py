@@ -419,3 +419,79 @@ def test_printing_non_cyclic():
     assert str(p3) == 'Permutation([0, 2, 1])'
     p4 = Permutation([0, 1, 3, 2, 4, 5, 6, 7])
     assert repr(p4) == 'Permutation([0, 1, 3, 2], size=8)'
+
+
+def test_Permutation_subclassing():
+    # Test that Permutation can be properly subclassed
+    class MyPermutation(Permutation):
+        """Custom Permutation subclass"""
+        pass
+
+    # Test basic instantiation
+    p = MyPermutation([1, 0, 2])
+    assert isinstance(p, MyPermutation)
+    assert type(p) == MyPermutation
+
+    # Test multiplication preserves subclass type
+    p1 = MyPermutation([1, 0, 2])
+    p2 = MyPermutation([0, 2, 1])
+    result = p1 * p2
+    assert isinstance(result, MyPermutation)
+    assert type(result) == MyPermutation
+
+    # Test inversion preserves subclass type
+    inv = ~p1
+    assert isinstance(inv, MyPermutation)
+    assert type(inv) == MyPermutation
+
+    # Test power preserves subclass type
+    pow_result = p1**2
+    assert isinstance(pow_result, MyPermutation)
+    assert type(pow_result) == MyPermutation
+
+    # Test conjugate preserves subclass type
+    conj = p1 ^ p2
+    assert isinstance(conj, MyPermutation)
+    assert type(conj) == MyPermutation
+
+    # Test next_lex preserves subclass type
+    p3 = MyPermutation([0, 1, 2])
+    next_p = p3.next_lex()
+    assert isinstance(next_p, MyPermutation)
+    assert type(next_p) == MyPermutation
+
+    # Test commutator preserves subclass type
+    comm = p1.commutator(p2)
+    assert isinstance(comm, MyPermutation)
+    assert type(comm) == MyPermutation
+
+    # Test classmethod constructors preserve subclass type
+    random_p = MyPermutation.random(3)
+    assert isinstance(random_p, MyPermutation)
+    assert type(random_p) == MyPermutation
+
+    unrank_p = MyPermutation.unrank_lex(3, 2)
+    assert isinstance(unrank_p, MyPermutation)
+    assert type(unrank_p) == MyPermutation
+
+    unrank_nonlex_p = MyPermutation.unrank_nonlex(3, 2)
+    assert isinstance(unrank_nonlex_p, MyPermutation)
+    assert type(unrank_nonlex_p) == MyPermutation
+
+    unrank_tj_p = MyPermutation.unrank_trotterjohnson(3, 2)
+    assert isinstance(unrank_tj_p, MyPermutation)
+    assert type(unrank_tj_p) == MyPermutation
+
+    from_inv = MyPermutation.from_inversion_vector([1, 0, 0])
+    assert isinstance(from_inv, MyPermutation)
+    assert type(from_inv) == MyPermutation
+
+    # Test rmul_with_af preserves subclass type
+    result_rmul = MyPermutation.rmul_with_af(p1, p2)
+    assert isinstance(result_rmul, MyPermutation)
+    assert type(result_rmul) == MyPermutation
+
+    # Test next_trotterjohnson preserves subclass type
+    next_tj = p3.next_trotterjohnson()
+    assert isinstance(next_tj, MyPermutation)
+    assert type(next_tj) == MyPermutation
