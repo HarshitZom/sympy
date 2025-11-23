@@ -164,7 +164,28 @@ class BlockMatrix(MatrixExpr):
     def _blockmul(self, other):
         if (isinstance(other, BlockMatrix) and
                 self.colblocksizes == other.rowblocksizes):
-            return BlockMatrix(self.blocks*other.blocks)
+            from sympy.matrices.immutable import ImmutableDenseMatrix
+            from sympy.core.numbers import Zero
+
+            # Perform block multiplication
+            result = self.blocks*other.blocks
+
+            # Convert Zero scalars back to ZeroMatrix to maintain block structure
+            # This happens when ZeroMatrix blocks are multiplied
+            new_blocks = []
+            for i in range(result.rows):
+                row = []
+                for j in range(result.cols):
+                    block = result[i, j]
+                    if isinstance(block, Zero):
+                        # Determine the shape of the zero block from the block structure
+                        row_size = self.rowblocksizes[i]
+                        col_size = other.colblocksizes[j]
+                        block = ZeroMatrix(row_size, col_size)
+                    row.append(block)
+                new_blocks.append(row)
+
+            return BlockMatrix(new_blocks)
 
         return self * other
 

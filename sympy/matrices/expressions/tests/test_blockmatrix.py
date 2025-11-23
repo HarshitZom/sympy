@@ -222,3 +222,36 @@ def test_block_collapse_type():
     assert block_collapse(Transpose(bm1)).__class__ == BlockDiagMatrix
     assert bc_transpose(Transpose(bm1)).__class__ == BlockDiagMatrix
     assert bc_inverse(Inverse(bm1)).__class__ == BlockDiagMatrix
+
+def test_BlockMatrix_with_zero_blocks():
+    # Test for issue with ZeroMatrix blocks being converted to Zero scalars
+    # during multiplication, causing AttributeError when accessing .cols
+    from sympy import MatrixSymbol, ZeroMatrix, BlockMatrix, block_collapse
+    a = MatrixSymbol('a', 2, 2)
+    z = ZeroMatrix(2, 2)
+    b = BlockMatrix([[a, z], [z, z]])
+
+    # Test single multiplication
+    result1 = block_collapse(b * b)
+    assert result1.blockshape == (2, 2)
+    # Verify that zero blocks are ZeroMatrix, not Zero scalars
+    assert result1.blocks[0, 1].is_ZeroMatrix
+    assert result1.blocks[1, 0].is_ZeroMatrix
+    assert result1.blocks[1, 1].is_ZeroMatrix
+
+    # Test double multiplication (this was causing AttributeError)
+    result2 = block_collapse(b * b * b)
+    assert result2.blockshape == (2, 2)
+    assert result2.blocks[0, 1].is_ZeroMatrix
+    assert result2.blocks[1, 0].is_ZeroMatrix
+    assert result2.blocks[1, 1].is_ZeroMatrix
+
+    # Test triple multiplication
+    result3 = block_collapse(b * b * b * b)
+    assert result3.blockshape == (2, 2)
+
+    # Test using _blockmul directly
+    result4 = b._blockmul(b)
+    assert result4.blockshape == (2, 2)
+    result5 = result4._blockmul(b)
+    assert result5.blockshape == (2, 2)
