@@ -39,6 +39,18 @@ def test_point():
     raises(ValueError, lambda: Point(2*I, I))
     raises(ValueError, lambda: Point(3 + I, I))
 
+    # test that Point works with evaluate(False) context
+    # When evaluate=False, im(Integer(1)) returns an unevaluated im(1)
+    # instead of 0, so we need to use is_extended_real to check for
+    # imaginary coordinates instead of checking im(a)
+    import sympy as sp
+    with sp.evaluate(False):
+        p = Point2D(1, 2)
+        assert p == Point2D(1, 2)
+        # also test via sympify with evaluate(False)
+        p2 = sp.S('Point2D(Integer(1),Integer(2))')
+        assert p2 == Point2D(1, 2)
+
     assert Point(34.05, sqrt(3)) == Point(Rational(681, 20), sqrt(3))
     assert Point.midpoint(p3, p4) == Point(half, half)
     assert Point.midpoint(p1, p4) == Point(half + half*x1, half + half*x2)
