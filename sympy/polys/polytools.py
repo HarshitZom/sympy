@@ -5890,6 +5890,55 @@ def _sorted_factors(factors, method):
     return sorted(factors, key=key)
 
 
+def _combine_sqf_factors(factors):
+    """
+    Combine square-free factors with the same multiplicity.
+
+    For square-free factorization, factors with the same exponent > 1
+    should be multiplied together into a single factor. Factors with
+    multiplicity 1 are kept separate as they are already irreducible.
+
+    Examples
+    ========
+
+    >>> from sympy import Poly
+    >>> from sympy.abc import x
+    >>> # Input: [(Poly(x-2), 3), (Poly(x-3), 3)]
+    >>> # Output: [(Poly((x-2)*(x-3)), 3)]
+    >>> # Input: [(Poly(x), 1), (Poly(x+1), 1)]
+    >>> # Output: [(Poly(x), 1), (Poly(x+1), 1)]  # NOT combined!
+
+    """
+    from sympy.polys.polytools import Poly
+
+    if not factors:
+        return factors
+
+    # Group factors by their multiplicity
+    grouped = {}
+    for factor, exp in factors:
+        if exp not in grouped:
+            grouped[exp] = []
+        grouped[exp].append(factor)
+
+    # Combine factors with the same multiplicity (but only for exp > 1)
+    result = []
+    for exp in sorted(grouped.keys()):
+        polys = grouped[exp]
+        if len(polys) == 1 or exp == 1:
+            # Keep separate if only one factor or if multiplicity is 1
+            for poly in polys:
+                result.append((poly, exp))
+        else:
+            # Multiply all polynomials with the same exponent > 1
+            combined = polys[0]
+            for poly in polys[1:]:
+                combined = combined * poly
+            result.append((combined, exp))
+
+    return result
+
+
 def _factors_product(factors):
     """Multiply a list of ``(expr, exp)`` pairs. """
     return Mul(*[f.as_expr()**k for f, k in factors])
@@ -5994,6 +6043,12 @@ def _generic_factor_list(expr, gens, args, method):
                 if not f.is_Poly:
                     f, _ = _poly_from_expr(f, _opt)
                     factors[i] = (f, k)
+
+        # For square-free factorization, combine factors with the same multiplicity
+        # But NOT for factors with multiplicity 1 (they should stay as irreducible factors)
+        if method == 'sqf':
+            fp = _combine_sqf_factors(fp)
+            fq = _combine_sqf_factors(fq)
 
         fp = _sorted_factors(fp, method)
         fq = _sorted_factors(fq, method)

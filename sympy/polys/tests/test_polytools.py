@@ -2330,6 +2330,36 @@ def test_sqf():
     assert sqf(f) == (x + 1)**40000000000
     assert sqf_list(f) == (1, [(x + 1, 40000000000)])
 
+    # Test that factors with the same multiplicity are combined
+    # Issue: sqf_list should combine factors with the same exponent
+    f = (x**2 + 1) * (x - 1)**2 * (x - 2)**3 * (x - 3)**3
+    coeff, factors = sqf_list(f)
+    assert coeff == 1
+    assert len(factors) == 3
+    # Check that we have the right multiplicities
+    assert factors[0] == (x**2 + 1, 1)
+    assert factors[1] == (x - 1, 2)
+    # The two factors with multiplicity 3 should be combined
+    assert factors[2][1] == 3
+    # The combined factor should be (x-2)*(x-3) = x**2 - 5*x + 6
+    assert factors[2][0] == x**2 - 5*x + 6
+
+    # Another test case
+    f = (x - 1)**3 * (x - 2)**3
+    coeff, factors = sqf_list(f)
+    assert coeff == 1
+    assert len(factors) == 1
+    assert factors[0][1] == 3
+    assert factors[0][0] == x**2 - 3*x + 2
+
+    # Test with three factors of the same multiplicity
+    f = (x - 1)**2 * (x - 2)**2 * (x - 3)**2
+    coeff, factors = sqf_list(f)
+    assert coeff == 1
+    assert len(factors) == 1
+    assert factors[0][1] == 2
+    assert factors[0][0] == x**3 - 6*x**2 + 11*x - 6
+
 
 def test_factor():
     f = x**5 - x**3 - x**2 + 1
