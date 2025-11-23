@@ -260,3 +260,38 @@ def test_concyclic_doctest_bug():
     p3, p4 = Point(0, 1), Point(-1, 2)
     assert Point.is_concyclic(p1, p2, p3)
     assert not Point.is_concyclic(p1, p2, p3, p4)
+
+
+def test_distance_with_different_dimensions():
+    """Test that distance calculation works correctly when points have different dimensions.
+
+    When calculating distance between points of different dimensions, missing coordinates
+    should be treated as 0. This tests the fix for the issue where zip() was stopping at
+    the shortest sequence.
+    """
+    # Original bug: Point(2,0).distance(Point(1,0,2)) should be sqrt(5)
+    # Previously returned 1 because the third coordinate was ignored
+    p1 = Point(2, 0)
+    p2 = Point(1, 0, 2)
+    assert p1.distance(p2) == sqrt(5)
+
+    # Test reverse order
+    assert p2.distance(p1) == sqrt(5)
+
+    # Test taxicab_distance with different dimensions
+    assert p1.taxicab_distance(p2) == 3  # |2-1| + |0-0| + |0-2| = 1 + 0 + 2 = 3
+    assert p2.taxicab_distance(p1) == 3
+
+    # Test dot product with different dimensions
+    p3 = Point(1, 2)
+    p4 = Point(3, 4, 5)
+    assert p3.dot(p4) == 11  # 1*3 + 2*4 + 0*5 = 11
+    assert p4.dot(p3) == 11
+
+    # Test with larger dimension difference
+    p5 = Point(1, 2, 3, 4)
+    p6 = Point(5, 6)
+    # distance = sqrt((1-5)^2 + (2-6)^2 + (3-0)^2 + (4-0)^2)
+    # = sqrt(16 + 16 + 9 + 16) = sqrt(57)
+    assert p5.distance(p6) == sqrt(57)
+    assert p6.distance(p5) == sqrt(57)

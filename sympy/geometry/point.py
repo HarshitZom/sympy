@@ -266,8 +266,17 @@ class Point(GeometryEntity):
         sqrt(x**2 + y**2)
 
         """
-        return sqrt(sum([(a - b)**2 for a, b in zip(
-            self.args, p.args if isinstance(p, Point) else p)]))
+        p_coords = p.args if isinstance(p, Point) else p
+        # Pad the shorter coordinate list with zeros to handle different dimensions
+        s = self.args
+        if len(s) < len(p_coords):
+            s = s + (S.Zero,) * (len(p_coords) - len(s))
+            p_coords_extended = p_coords
+        elif len(p_coords) < len(s):
+            p_coords_extended = p_coords + (S.Zero,) * (len(s) - len(p_coords))
+        else:
+            p_coords_extended = p_coords
+        return sqrt(sum([(a - b)**2 for a, b in zip(s, p_coords_extended)]))
 
     def taxicab_distance(self, p):
         """The Taxicab Distance from self to point p.
@@ -300,7 +309,17 @@ class Point(GeometryEntity):
 
         """
         p = Point(p)
-        return sum(abs(a - b) for a, b in zip(self.args, p.args))
+        # Pad the shorter coordinate list with zeros to handle different dimensions
+        s = self.args
+        p_coords = p.args
+        if len(s) < len(p_coords):
+            s = s + (S.Zero,) * (len(p_coords) - len(s))
+            p_coords_extended = p_coords
+        elif len(p_coords) < len(s):
+            p_coords_extended = p_coords + (S.Zero,) * (len(s) - len(p_coords))
+        else:
+            p_coords_extended = p_coords
+        return sum(abs(a - b) for a, b in zip(s, p_coords_extended))
 
     def midpoint(self, p):
         """The midpoint between self and point p.
@@ -406,7 +425,17 @@ class Point(GeometryEntity):
     def dot(self, p2):
         """Return dot product of self with another Point."""
         p2 = Point(p2)
-        return Add(*[a*b for a,b in zip(self, p2)])
+        # Pad the shorter coordinate list with zeros to handle different dimensions
+        s = self.args
+        p_coords = p2.args
+        if len(s) < len(p_coords):
+            s = s + (S.Zero,) * (len(p_coords) - len(s))
+            p_coords_extended = p_coords
+        elif len(p_coords) < len(s):
+            p_coords_extended = p_coords + (S.Zero,) * (len(s) - len(p_coords))
+        else:
+            p_coords_extended = p_coords
+        return Add(*[a*b for a,b in zip(s, p_coords_extended)])
 
     def equals(self, other):
         """Returns whether the coordinates of self and other agree."""
