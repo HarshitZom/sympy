@@ -991,6 +991,14 @@ def test_latex_mul_symbol():
     assert latex(4*x, mul_symbol='dot') == "4 \\cdot x"
     assert latex(4*x, mul_symbol='ldot') == r"4 \,.\, x"
 
+    # Test arbitrary/custom mul_symbol values
+    assert latex(3*x, mul_symbol=r' \, ') == r"3 \, x"
+    assert latex(3*x**2*y, mul_symbol=r' \, ') == r"3 \, x^{2} \, y"
+    # Test with a custom symbol like a small circle
+    assert latex(2*x*y, mul_symbol=r' \circ ') == r"2 \circ x \circ y"
+    # Test that numbers also use the custom symbol
+    assert latex(Float(1.5e20)*x, mul_symbol=r' \, ') == r"1.5 \, 10^{20} \, x"
+
 
 def test_latex_issue_4381():
     y = 4*4**log(2)

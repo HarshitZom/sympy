@@ -156,11 +156,27 @@ class LatexPrinter(Printer):
             "times": r" \times "
         }
 
-        self._settings['mul_symbol_latex'] = \
-            mul_symbol_table[self._settings['mul_symbol']]
+        # Allow arbitrary mul_symbol while maintaining backward compatibility
+        mul_symbol = self._settings['mul_symbol']
+        if mul_symbol in mul_symbol_table:
+            # Use the predefined symbol
+            self._settings['mul_symbol_latex'] = mul_symbol_table[mul_symbol]
+        elif mul_symbol is not None:
+            # Use the custom symbol as-is
+            self._settings['mul_symbol_latex'] = mul_symbol
+        else:
+            # Default case (None)
+            self._settings['mul_symbol_latex'] = mul_symbol_table[None]
 
-        self._settings['mul_symbol_latex_numbers'] = \
-            mul_symbol_table[self._settings['mul_symbol'] or 'dot']
+        # For numbers, use 'dot' as default if mul_symbol is None,
+        # otherwise use the same symbol as mul_symbol_latex
+        if mul_symbol is None:
+            self._settings['mul_symbol_latex_numbers'] = mul_symbol_table['dot']
+        elif mul_symbol in mul_symbol_table:
+            self._settings['mul_symbol_latex_numbers'] = mul_symbol_table[mul_symbol]
+        else:
+            # Use custom symbol for numbers too
+            self._settings['mul_symbol_latex_numbers'] = mul_symbol
 
         self._delim_dict = {'(': ')', '[': ']'}
 
@@ -2155,10 +2171,21 @@ def latex(expr, **settings):
     \frac{1}{2 \pi} \int r\, dr
 
     mul_symbol: The symbol to use for multiplication. Can be one of None,
-    "ldot", "dot", or "times".
+    "ldot", "dot", or "times", or any arbitrary LaTeX string.
+
+    The predefined options are:
+    - None (default): A space
+    - "ldot": A space-dot-space (\\,\.\\,)
+    - "dot": A centered dot (\\cdot)
+    - "times": A times symbol (\\times)
+
+    You can also provide a custom LaTeX string for other multiplication symbols.
 
     >>> print(latex((2*tau)**sin(Rational(7,2)), mul_symbol="times"))
     \left(2 \times \tau\right)^{\sin{\left (\frac{7}{2} \right )}}
+
+    >>> print(latex(3*x, mul_symbol=r" \\, "))
+    3 \\, x
 
     inv_trig_style: How inverse trig functions should be displayed. Can be one
     of "abbreviated", "full", or "power". Defaults to "abbreviated".
