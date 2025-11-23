@@ -2425,6 +2425,9 @@ def test_factor():
     assert factor(2*x**2 - 4*y**2, extension=sqrt(2)) == \
         2*((x + sqrt(2)*y)*(x - sqrt(2)*y))
 
+    # Issue #18895: factor with extension should not drop factors
+    assert factor(expand((x - 1)*(y - 1)), extension=[I]) == (x - 1)*(y - 1)
+
     assert factor(x - 1) == x - 1
     assert factor(-x - 1) == -x - 1
 

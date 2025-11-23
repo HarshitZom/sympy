@@ -54,14 +54,16 @@ from sympy.polys.densetools import (
     dmp_eval_tail,
     dmp_eval_in, dmp_diff_eval_in,
     dmp_compose,
-    dup_shift, dup_mirror)
+    dup_shift, dup_mirror,
+    dmp_diff)
 
 from sympy.polys.euclidtools import (
     dmp_primitive,
-    dup_inner_gcd, dmp_inner_gcd)
+    dup_inner_gcd, dmp_inner_gcd,
+    dmp_gcd)
 
 from sympy.polys.sqfreetools import (
-    dup_sqf_p,
+    dup_sqf_p, dmp_sqf_p,
     dup_sqf_norm, dmp_sqf_norm,
     dup_sqf_part, dmp_sqf_part)
 
@@ -1146,7 +1148,16 @@ def dmp_ext_factor(f, u, K):
     if all(d <= 0 for d in dmp_degree_list(f, u)):
         return lc, []
 
-    f, F = dmp_sqf_part(f, u, K), f
+    # Only use dmp_sqf_part if the polynomial is truly not square-free in the main variable.
+    # Check if gcd(f, df/dx) has positive degree in x, indicating repeated factors in x.
+    df = dmp_diff(f, 1, u, K)
+    gcd_result = dmp_gcd(f, df, u, K)
+    if dmp_degree(gcd_result, u) > 0:
+        # Polynomial has repeated factors in the main variable, use square-free part
+        f, F = dmp_sqf_part(f, u, K), f
+    else:
+        # Polynomial is square-free (or only has factors in other variables), use original
+        F = f
     s, g, r = dmp_sqf_norm(f, u, K)
 
     factors = dmp_factor_list_include(r, u, K.dom)
