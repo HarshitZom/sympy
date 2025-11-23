@@ -1382,14 +1382,19 @@ class Float(Number):
 
     def __eq__(self, other):
         from sympy.logic.boolalg import Boolean
+        # Check for Python bool before sympifying (bool is subclass of int)
+        # This allows Float(0.0) == False to work like 0.0 == False
+        if isinstance(other, bool):
+            return bool(mlib.mpf_eq(self._mpf_, mlib.from_int(int(other), self._prec, rnd)))
         try:
             other = _sympify(other)
         except SympifyError:
             return NotImplemented
+        if isinstance(other, Boolean):
+            # Reject SymPy Boolean values (S.true, S.false)
+            return False
         if not self:
             return not other
-        if isinstance(other, Boolean):
-            return False
         if other.is_NumberSymbol:
             if other.is_irrational:
                 return False

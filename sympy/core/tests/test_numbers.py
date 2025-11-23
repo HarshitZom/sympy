@@ -1711,6 +1711,14 @@ def test_Float_eq():
     assert 2 == Float(2)  # as per Python
     # but in a computation...
     assert t**2 != t**2.0
+    # issue: Float(0.0) should not equal S.false
+    assert Float(0.0) != S.false
+    assert S.false != Float(0.0)
+    assert Float(0.0) != S.true
+    assert S.true != Float(0.0)
+    # consistency with Integer
+    assert Float(0) != S.false
+    assert S.false != Float(0)
 
 
 def test_int_NumberSymbols():
