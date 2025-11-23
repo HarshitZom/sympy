@@ -904,6 +904,49 @@ class String(Token):
             raise TypeError("Argument text is not a string type.")
         return text
 
+    def __new__(cls, text=None, **kwargs):
+        # Handle both String(text) and String(text='text') forms
+        if text is None:
+            if 'text' in kwargs:
+                text = kwargs.pop('text')
+            else:
+                raise TypeError("String() missing required argument: 'text'")
+        elif 'text' in kwargs:
+            raise TypeError("String() got multiple values for argument 'text'")
+        return Token.__new__(cls, text, **kwargs)
+
+    @property
+    def args(self):
+        """Return text as the sole argument for reconstruction.
+
+        Note: This returns a tuple containing a raw string, not a Basic instance.
+        This is necessary for the expr.func(*expr.args) == expr invariance to hold.
+        The atoms() method in Basic has been updated to handle non-Basic objects
+        in the traversal.
+        """
+        return (self.text,)
+
+    def _hashable_content(self):
+        return (self.text,)
+
+    def matches(self, expr, repl_dict=None, old=False):
+        """Override matches to handle string comparison properly.
+
+        String instances have raw strings in args, so we need custom
+        matching logic to avoid accessing .is_Relational on strings.
+        """
+        from sympy.core.sympify import sympify
+        expr = sympify(expr)
+        if not isinstance(expr, self.__class__):
+            return None
+        if repl_dict is None:
+            repl_dict = {}
+        else:
+            repl_dict = repl_dict.copy()
+        if self.text == expr.text:
+            return repl_dict
+        return None
+
     def _sympystr(self, printer, *args, **kwargs):
         return self.text
 

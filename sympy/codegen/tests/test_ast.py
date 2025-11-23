@@ -266,6 +266,7 @@ def test_String():
     assert st.is_Atom
     assert st == String('foobar')
     assert st.text == 'foobar'
+    assert st.func(*st.args) == st
     assert st.func(**st.kwargs()) == st
 
 
@@ -275,6 +276,7 @@ def test_String():
     si = Signifier('foobar')
     assert si != st
     assert si.text == st.text
+    assert si.func(*si.args) == si
     s = String('foo')
     assert str(s) == 'foo'
     assert repr(s) == "String('foo')"
