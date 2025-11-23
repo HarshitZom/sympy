@@ -382,7 +382,41 @@ def convert_frac(frac):
 
     expr_top = convert_expr(frac.upper)
     expr_bot = convert_expr(frac.lower)
-    inverse_denom = sympy.Pow(expr_bot, -1, evaluate=False)
+
+    # If expr_bot is a division (either Pow(x, -1) or Mul with Pow(x, -1) factors),
+    # we need to handle it carefully to avoid creating Pow(Pow(x, -1), -1)
+    # which has poor string representation
+    if isinstance(expr_bot, sympy.Pow) and expr_bot.exp == -1:
+        # expr_bot is of the form x^(-1), so 1/expr_bot = x
+        inverse_denom = expr_bot.base
+    elif isinstance(expr_bot, sympy.Mul):
+        # Check if expr_bot is of the form a * b^(-1) (i.e., a/b)
+        has_inverse = any(isinstance(arg, sympy.Pow) and arg.exp == -1
+                         for arg in expr_bot.args)
+        if has_inverse:
+            # For a/b (represented as Mul(a, Pow(b, -1))),
+            # 1/(a/b) should become b/a (represented as Mul(b, Pow(a, -1)))
+            # So instead of Pow(Mul(a, Pow(b, -1)), -1), we compute it directly
+            # by inverting all factors
+            # First collect numerators and denominators separately
+            numer_factors = []
+            denom_factors = []
+            for arg in expr_bot.args:
+                if isinstance(arg, sympy.Pow) and arg.exp == -1:
+                    # This is a denominator factor (1/x), it becomes a numerator (x)
+                    numer_factors.append(arg.base)
+                else:
+                    # This is a numerator factor (x), it becomes a denominator (1/x)
+                    denom_factors.append(sympy.Pow(arg, -1, evaluate=False))
+
+            # Build the result as Mul(numerators..., denominators...)
+            all_factors = numer_factors + denom_factors
+            inverse_denom = sympy.Mul(*all_factors, evaluate=False) if len(all_factors) > 1 else all_factors[0]
+        else:
+            inverse_denom = sympy.Pow(expr_bot, -1, evaluate=False)
+    else:
+        inverse_denom = sympy.Pow(expr_bot, -1, evaluate=False)
+
     if expr_top == 1:
         return inverse_denom
     else:

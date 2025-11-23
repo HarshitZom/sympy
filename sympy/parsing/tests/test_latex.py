@@ -120,6 +120,10 @@ GOOD_PAIRS = [
     (r"\frac{a}{b}", a / b),
     (r"\frac{a + b}{c}", _Mul(a + b, _Pow(c, -1))),
     (r"\frac{7}{3}", _Mul(7, _Pow(3, -1))),
+    # Nested fractions - test for issue with missing parentheses in denominators
+    (r"\frac{\frac{a^3+b}{c}}{\frac{1}{c^2}}", _Mul(_Mul(_Add(_Pow(a, 3), b), _Pow(c, -1)), _Pow(c, 2))),
+    (r"\frac{a}{\frac{1}{b}}", _Mul(a, b)),
+    (r"\frac{\frac{x}{y}}{\frac{a}{b}}", _Mul(_Mul(x, _Pow(y, -1)), _Mul(b, _Pow(a, -1)))),
     (r"(\csc x)(\sec y)", csc(x)*sec(y)),
     (r"\lim_{x \to 3} a", Limit(a, x, 3)),
     (r"\lim_{x \rightarrow 3} a", Limit(a, x, 3)),
