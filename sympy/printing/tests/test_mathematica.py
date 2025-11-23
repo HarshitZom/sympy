@@ -2,7 +2,7 @@ from sympy.core import (S, pi, oo, symbols, Function,
                         Rational, Integer, Tuple, Derivative)
 from sympy.integrals import Integral
 from sympy.concrete import Sum
-from sympy.functions import exp, sin, cos, conjugate
+from sympy.functions import exp, sin, cos, conjugate, Max, Min
 
 from sympy import mathematica_code as mcode
 
@@ -90,3 +90,12 @@ def test_Sum():
                      (y, -oo, oo))) == \
         "Hold[Sum[Exp[-x^2 - y^2], {x, -Infinity, Infinity}, " \
         "{y, -Infinity, Infinity}]]"
+
+
+def test_Max_Min():
+    assert mcode(Max(x, 2)) == "Max[2, x]"
+    assert mcode(Min(x, 2)) == "Min[2, x]"
+    assert mcode(Max(x, y, z)) == "Max[x, y, z]"
+    assert mcode(Min(x, y, z)) == "Min[x, y, z]"
+    assert mcode(Max(x, 2, y)) == "Max[2, x, y]"
+    assert mcode(Min(x, 2, y)) == "Min[2, x, y]"
