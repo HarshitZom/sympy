@@ -247,12 +247,35 @@ def test_encode_morse():
     assert encode_morse(' ', sep='`') == '``'
     assert encode_morse(' ', sep='``') == '````'
     assert encode_morse('!@#$%^&*()_+') == '-.-.--|.--.-.|...-..-|-.--.|-.--.-|..--.-|.-.-.'
+    # Test digits, especially "1" which was previously incorrect
+    assert encode_morse('0') == '-----'
+    assert encode_morse('1') == '.----'
+    assert encode_morse('2') == '..---'
+    assert encode_morse('3') == '...--'
+    assert encode_morse('4') == '....-'
+    assert encode_morse('5') == '.....'
+    assert encode_morse('6') == '-....'
+    assert encode_morse('7') == '--...'
+    assert encode_morse('8') == '---..'
+    assert encode_morse('9') == '----.'
+    assert encode_morse('0123456789') == '-----|.----|..---|...--|....-|.....|-....|--...|---..|----.'
 
 
 def test_decode_morse():
     assert decode_morse('-.-|.|-.--') == 'KEY'
     assert decode_morse('.-.|..-|-.||') == 'RUN'
     raises(KeyError, lambda: decode_morse('.....----'))
+    # Test digits, especially "1" which was previously incorrect
+    assert decode_morse('-----') == '0'
+    assert decode_morse('.----') == '1'
+    assert decode_morse('..---') == '2'
+    assert decode_morse('...--') == '3'
+    assert decode_morse('....-') == '4'
+    assert decode_morse('.....') == '5'
+    assert decode_morse('-....') == '6'
+    assert decode_morse('--...') == '7'
+    assert decode_morse('---..') == '8'
+    assert decode_morse('----.') == '9'
 
 
 def test_lfsr_sequence():
