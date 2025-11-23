@@ -162,6 +162,54 @@ def test_monomials():
                     x*j**2, x*k**2, x*j*k, x**2*j**2*k**2, x*j*k**2, x**2, x**2*j*k**2
             }
 
+def test_itermonomials_min_degrees():
+    # Test for total_degree case with min_degrees
+    # When min_degrees == max_degrees == N, should return all monomials of exactly degree N
+
+    # Case: min_degree = max_degree = 3 with 3 variables
+    # Should return all monomials with total degree exactly 3
+    x1, x2, x3 = symbols('x1 x2 x3')
+    result = set(itermonomials([x1, x2, x3], 3, min_degrees=3))
+    expected = {
+        x1**3, x2**3, x3**3,
+        x1**2*x2, x1**2*x3, x1*x2**2, x2**2*x3, x1*x3**2, x2*x3**2,
+        x1*x2*x3
+    }
+    assert result == expected
+
+    # Case: min_degree = 2, max_degree = 3 with 2 variables
+    # Should return all monomials with total degree 2 or 3
+    result = set(itermonomials([x, y], 3, min_degrees=2))
+    expected = {
+        x**2, y**2, x*y,  # degree 2
+        x**3, y**3, x**2*y, x*y**2  # degree 3
+    }
+    assert result == expected
+
+    # Case: min_degree = 1, max_degree = 2 with 2 variables
+    # Should return all monomials with total degree 1 or 2
+    result = set(itermonomials([x, y], 2, min_degrees=1))
+    expected = {
+        x, y,  # degree 1
+        x**2, y**2, x*y  # degree 2
+    }
+    assert result == expected
+
+    # Case: min_degree = 0, max_degree = 2 (default min_degrees behavior)
+    result = set(itermonomials([x, y], 2, min_degrees=0))
+    expected = {
+        S.One,  # degree 0
+        x, y,  # degree 1
+        x**2, y**2, x*y  # degree 2
+    }
+    assert result == expected
+
+    # Case: Non-commutative variables with min_degrees
+    i, j = symbols('i j', commutative=False)
+    result = set(itermonomials([i, j], 2, min_degrees=2))
+    expected = {i**2, j**2, i*j, j*i}
+    assert result == expected
+
 def test_monomial_count():
     assert monomial_count(2, 2) == 6
     assert monomial_count(2, 3) == 10
