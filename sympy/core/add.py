@@ -535,9 +535,9 @@ class Add(Expr, AssocOp):
             # is zero or not
             return
         nz = []
+        im_nz = []
         z = 0
         im_or_z = False
-        im = False
         for a in self.args:
             if a.is_real:
                 if a.is_zero:
@@ -547,7 +547,7 @@ class Add(Expr, AssocOp):
                 else:
                     return
             elif a.is_imaginary:
-                im = True
+                im_nz.append(a)
             elif (S.ImaginaryUnit*a).is_real:
                 im_or_z = True
             else:
@@ -558,10 +558,17 @@ class Add(Expr, AssocOp):
             return None
         b = self.func(*nz)
         if b.is_zero:
-            if not im_or_z and not im:
+            # check the imaginary terms
+            if im_nz:
+                im_sum = self.func(*im_nz)
+                if im_sum.is_zero:
+                    if not im_or_z:
+                        return True
+                elif im_sum.is_zero is False:
+                    return False
+                # else: can't determine
+            elif not im_or_z:
                 return True
-            if im and not im_or_z:
-                return False
         if b.is_zero is False:
             return False
 

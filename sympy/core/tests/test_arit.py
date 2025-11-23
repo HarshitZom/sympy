@@ -1,6 +1,6 @@
 from sympy import (Basic, Symbol, sin, cos, exp, sqrt, Rational, Float, re, pi,
         sympify, Add, Mul, Pow, Mod, I, log, S, Max, symbols, oo, zoo, Integer,
-        sign, im, nan, Dummy, factorial, comp, refine
+        sign, im, nan, Dummy, factorial, comp, refine, simplify
 )
 from sympy.core.compatibility import long, range
 from sympy.utilities.iterables import cartes
@@ -1985,6 +1985,18 @@ def test_issue_8247_8354():
 def test_Add_is_zero():
     x, y = symbols('x y', zero=True)
     assert (x + y).is_zero
+
+
+def test_Add_is_zero_with_complex():
+    # issue #15873: is_zero should not return False for complex expressions
+    # that might be zero but can't be determined without simplification
+    e = -2*I + (1 + I)**2
+    assert e.is_zero is None  # can't determine without simplification
+    assert simplify(e).is_zero is True
+
+    # Other tests to ensure correct behavior
+    assert (2*I).is_zero is False  # clearly non-zero imaginary
+    assert (I - I).is_zero is True  # clearly zero
 
 
 def test_issue_14392():
