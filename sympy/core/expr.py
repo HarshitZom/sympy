@@ -117,6 +117,8 @@ class Expr(Basic, EvalfMixin):
     @_sympifyit('other', NotImplemented)
     @call_highest_priority('__radd__')
     def __add__(self, other):
+        if getattr(other, 'is_Poly', False):
+            return NotImplemented
         return Add(self, other)
 
     @_sympifyit('other', NotImplemented)
@@ -127,6 +129,8 @@ class Expr(Basic, EvalfMixin):
     @_sympifyit('other', NotImplemented)
     @call_highest_priority('__rsub__')
     def __sub__(self, other):
+        if getattr(other, 'is_Poly', False):
+            return NotImplemented
         return Add(self, -other)
 
     @_sympifyit('other', NotImplemented)
@@ -137,6 +141,8 @@ class Expr(Basic, EvalfMixin):
     @_sympifyit('other', NotImplemented)
     @call_highest_priority('__rmul__')
     def __mul__(self, other):
+        if getattr(other, 'is_Poly', False):
+            return NotImplemented
         return Mul(self, other)
 
     @_sympifyit('other', NotImplemented)

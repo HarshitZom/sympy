@@ -4053,7 +4053,7 @@ class Poly(Expr):
             try:
                 g = f.__class__(g, *f.gens)
             except PolynomialError:
-                return g*f.as_expr()
+                return f.as_expr()*g
 
         return g.mul(f)
 
