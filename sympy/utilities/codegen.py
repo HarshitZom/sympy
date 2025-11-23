@@ -739,7 +739,17 @@ class CodeGen(object):
                 try:
                     new_args.append(name_arg_dict[symbol])
                 except KeyError:
-                    new_args.append(InputArgument(symbol))
+                    # If the symbol is not in the arg_list, we need to create a new InputArgument.
+                    # Check if it's a MatrixSymbol or IndexedBase to determine if it needs dimensions.
+                    if isinstance(symbol, MatrixSymbol):
+                        dims = tuple([(S.Zero, dim - 1) for dim in symbol.shape])
+                        new_args.append(InputArgument(symbol, dimensions=dims))
+                    elif isinstance(symbol, IndexedBase):
+                        # IndexedBase was already converted to its label above, so this shouldn't happen
+                        # but we handle it for completeness
+                        new_args.append(InputArgument(symbol.label))
+                    else:
+                        new_args.append(InputArgument(symbol))
             arg_list = new_args
 
         return Routine(name, arg_list, return_val, local_vars, global_vars)

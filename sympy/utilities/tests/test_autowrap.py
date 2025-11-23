@@ -84,6 +84,49 @@ def test_cython_wrapper_inoutarg():
     assert source == expected
 
 
+def test_cython_wrapper_matrix_unused():
+    # Test for issue: array arguments that don't appear in the expression
+    # should still generate correct function signatures
+    from sympy import MatrixSymbol
+    x = MatrixSymbol('x', 2, 1)
+    code_gen = CythonCodeWrapper(C99CodeGen())
+    routine = make_routine("test", 1.0, argument_sequence=(x,), language='C99')
+    source = get_string(code_gen.dump_pyx, [routine])
+    expected = (
+        "import numpy as np\n"
+        "cimport numpy as np\n"
+        "\n"
+        "cdef extern from 'file.h':\n"
+        "    double test(double *x)\n"
+        "\n"
+        "def test_c(np.ndarray[np.double_t, ndim=2] x):\n"
+        "\n"
+        "    return test(<double*> x.data)")
+    assert source == expected
+
+
+def test_cython_wrapper_matrix_mixed():
+    # Test with both used and unused matrix arguments
+    from sympy import MatrixSymbol
+    x = MatrixSymbol('x', 2, 1)
+    y = MatrixSymbol('y', 3, 1)
+    code_gen = CythonCodeWrapper(C99CodeGen())
+    # expr uses x but not y
+    routine = make_routine("test", x[0,0], argument_sequence=(x, y), language='C99')
+    source = get_string(code_gen.dump_pyx, [routine])
+    expected = (
+        "import numpy as np\n"
+        "cimport numpy as np\n"
+        "\n"
+        "cdef extern from 'file.h':\n"
+        "    double test(double *x, double *y)\n"
+        "\n"
+        "def test_c(np.ndarray[np.double_t, ndim=2] x, np.ndarray[np.double_t, ndim=2] y):\n"
+        "\n"
+        "    return test(<double*> x.data, <double*> y.data)")
+    assert source == expected
+
+
 def test_cython_wrapper_compile_flags():
     from sympy import Equality
     x, y, z = symbols('x,y,z')
