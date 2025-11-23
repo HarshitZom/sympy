@@ -369,6 +369,16 @@ def test_Rational_new():
     assert n.q == 4
     assert n.p == -2
 
+    # Test for issue with string arguments (both p and q as strings)
+    # Previously Rational('0.5', '100') incorrectly returned 1/100100
+    # due to string repetition bug: '100' * 2 = '100100'
+    assert Rational('0.5', '100') == Rational(1, 200)
+    assert Rational('0.5', 100) == Rational(1, 200)
+    assert Rational(0.5, '100') == Rational(1, 200)
+    assert Rational('0.25', '10') == Rational(1, 40)
+    assert Rational('1.5', '3') == Rational(1, 2)
+    assert Rational('2/3', '4') == Rational(1, 6)
+
 
 def test_Number_new():
     """"

@@ -1627,17 +1627,32 @@ class Rational(Number):
 
         if not isinstance(p, SYMPY_INTS):
             p = Rational(p)
-            q *= p.q
-            p = p.p
         else:
             p = int(p)
 
         if not isinstance(q, SYMPY_INTS):
             q = Rational(q)
-            p *= q.q
-            q = q.p
         else:
             q = int(q)
+
+        # At this point, p and q are either int or Rational
+        # Convert Rational to int numerator and denominator
+        if isinstance(p, Rational):
+            if isinstance(q, Rational):
+                # p is Rational, q is Rational: (p.p/p.q) / (q.p/q.q) = (p.p*q.q) / (p.q*q.p)
+                p_num, p_den = p.p, p.q
+                q_num, q_den = q.p, q.q
+                p = p_num * q_den
+                q = p_den * q_num
+            else:
+                # p is Rational, q is int: (p.p/p.q) / q = p.p / (p.q*q)
+                p_num, p_den = p.p, p.q
+                p = p_num
+                q = p_den * q
+        elif isinstance(q, Rational):
+            # p is int, q is Rational: p / (q.p/q.q) = (p*q.q) / q.p
+            p = p * q.q
+            q = q.p
 
         # p and q are now ints
         if q == 0:
