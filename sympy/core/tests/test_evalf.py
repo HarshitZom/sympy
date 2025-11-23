@@ -511,3 +511,16 @@ def test_issue_10395():
     eq = x*Max(y, -1.1)
     assert nfloat(eq) == eq
     assert Max(y, 4).n() == Max(4.0, y)
+
+
+def test_evalf_mul_with_unevaluated_max():
+    # Test for UnboundLocalError bug when Max is not in evalf_table
+    # The bug occurred when Mul args contained Max with symbols in different orders
+    # See issue: UnboundLocalError in evalf when reprec/imprec not defined
+    # Both orderings should successfully evalf without raising UnboundLocalError
+    result1 = Mul(x, Max(0, y), evaluate=False).evalf()
+    result2 = Mul(Max(0, y), x, evaluate=False).evalf()
+    # The results should be equal (both should be x*Max(0, y))
+    assert result1 == result2
+    # Verify they are the expected expression
+    assert result1 == x*Max(0, y)
