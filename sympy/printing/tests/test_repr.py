@@ -99,6 +99,38 @@ def test_list():
     sT([x, Integer(4)], "[Symbol('x'), Integer(4)]")
 
 
+def test_dict():
+    from sympy import Symbol
+    # Note: Since dict order can vary in older Python versions,
+    # we'll test the result can be evaluated back to the same expression
+    d = {x: Integer(4), y: Integer(2)}
+    result = srepr(d)
+    # The result should be a valid dict representation
+    assert result.startswith('{')
+    assert result.endswith('}')
+    assert "Symbol('x')" in result
+    assert "Symbol('y')" in result
+    assert "Integer(4)" in result
+    assert "Integer(2)" in result
+    # Test that eval works
+    assert eval(result, ENV) == d
+
+
+def test_set():
+    # Note: Since set order can vary, we'll test differently
+    s = {x, Integer(4)}
+    result = srepr(s)
+    # The result should be a valid set representation
+    assert result.startswith('{')
+    assert result.endswith('}')
+    assert "Symbol('x')" in result
+    assert "Integer(4)" in result
+    # Test that eval works
+    assert eval(result, ENV) == s
+    # Test empty set
+    sT(set(), "set()")
+
+
 def test_Matrix():
     for cls, name in [(Matrix, "MutableDenseMatrix"), (ImmutableDenseMatrix, "ImmutableDenseMatrix")]:
         sT(cls([[x**+1, 1], [y, x + y]]),
