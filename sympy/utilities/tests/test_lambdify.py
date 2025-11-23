@@ -633,6 +633,27 @@ def test_imps_wrong_args():
     raises(ValueError, lambda: implemented_function(sin, lambda x: x))
 
 
+def test_composed_implemented_functions_evalf():
+    # Test that evalf works correctly with composed implemented functions
+    # See: https://stackoverflow.com/questions/41818842/
+    f = implemented_function('f', lambda x: x ** 2)
+    g = implemented_function('g', lambda x: 2 * x)
+
+    # Test individual functions work correctly
+    assert f(2).evalf() == 4.0
+    assert g(2).evalf() == 4.0
+
+    # Test composition works correctly - this is the main bug fix
+    # f(g(2)) should evaluate to f(4) which should evaluate to 16
+    result = f(g(2)).evalf()
+    assert result == 16.0
+
+    # Test more complex composition
+    h = implemented_function('h', lambda x: x + 1)
+    result = f(g(h(2))).evalf()  # f(g(h(2))) = f(g(3)) = f(6) = 36
+    assert result == 36.0
+
+
 def test_lambdify_imps():
     # Test lambdify with implemented functions
     # first test basic (sympy) lambdify

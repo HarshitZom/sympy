@@ -507,7 +507,14 @@ class Function(Application, Expr):
             func = getattr(mpmath, fname)
         except (AttributeError, KeyError):
             try:
-                return Float(self._imp_(*self.args), prec)
+                result = self._imp_(*self.args)
+                # Convert result to SymPy expression and call evalf recursively
+                # to handle cases where _imp_ returns another function call
+                from sympy.core.sympify import sympify
+                result = sympify(result)
+                if hasattr(result, 'evalf'):
+                    result = result.evalf(prec)
+                return Float(result, prec)
             except (AttributeError, TypeError, ValueError):
                 return
 
