@@ -275,18 +275,21 @@ class Product(ExprWithIntLimits):
             return poly.LC()**(n - a + 1) * A * B
 
         elif term.is_Add:
+            # Try to express as a rational function p/q
             p, q = term.as_numer_denom()
-            q = self._eval_product(q, (k, a, n))
-            if q.is_Number:
 
-                # There is expression, which couldn't change by
-                # as_numer_denom(). E.g. n**(2/3) + 1 --> (n**(2/3) + 1, 1).
-                # We have to catch this case.
+            # Only proceed if both numerator and denominator are polynomials in k
+            # This handles cases like (k+1)/k, but not cases like n + 2**(-k)
+            if p.is_polynomial(k) and q.is_polynomial(k):
+                # Evaluate the product of numerator and denominator separately
+                p_prod = self._eval_product(p, (k, a, n))
+                q_prod = self._eval_product(q, (k, a, n))
 
-                p = sum([self._eval_product(i, (k, a, n)) for i in p.as_coeff_Add()])
-            else:
-                p = self._eval_product(p, (k, a, n))
-            return p / q
+                if p_prod is not None and q_prod is not None:
+                    return p_prod / q_prod
+
+            # Cannot evaluate this product symbolically
+            return None
 
         elif term.is_Mul:
             exclude, include = [], []

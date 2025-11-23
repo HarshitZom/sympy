@@ -355,6 +355,34 @@ def test_issue_9983():
     assert product(1 + 1/n**(S(2)/3), (n, 1, oo)) == p.doit()
 
 
+def test_issue_product_add_terms():
+    # Test for issue with Product(n + 1/2**k, [k, 0, n-1])
+    # This used to produce incorrect results like 2**(n*(-n+1)/2) + n**n
+    # For n=2, it gave 9/2 instead of the correct 15/2
+
+    from sympy import Rational
+
+    # Test with concrete values - these should evaluate correctly
+    # For n=2: (2 + 1/2**0) * (2 + 1/2**1) = 3 * 5/2 = 15/2
+    p2 = Product(2 + 1/2**k, (k, 0, 1))
+    assert p2.doit() == Rational(15, 2)
+
+    # For n=3: (3 + 1) * (3 + 1/2) * (3 + 1/4) = 4 * 7/2 * 13/4 = 91/2
+    p3 = Product(3 + 1/2**k, (k, 0, 2))
+    assert p3.doit() == Rational(91, 2)
+
+    # With symbolic n, the product should remain unevaluated
+    # because we cannot compute it in closed form
+    p_symbolic = Product(n + 1/2**k, (k, 0, n-1))
+    result = p_symbolic.doit()
+    # The result should still be a Product (unevaluated)
+    assert isinstance(result, Product)
+
+    # When we substitute n=2 into the unevaluated product and evaluate,
+    # we should get the correct result
+    assert result.subs(n, 2).doit() == Rational(15, 2)
+
+
 def test_rewrite_Sum():
     assert Product(1 - S.Half**2/k**2, (k, 1, oo)).rewrite(Sum) == \
         exp(Sum(log(1 - 1/(4*k**2)), (k, 1, oo)))
