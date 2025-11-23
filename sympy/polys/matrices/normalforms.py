@@ -244,8 +244,71 @@ def _hermite_normal_form(A):
                 q = A[i][j] // b
                 add_columns(A, j, k, 1, -q, 0, 1)
     # Finally, the HNF consists of those columns of A in which we succeeded in making
-    # a nonzero pivot.
-    return DomainMatrix.from_rep(A)[:, k:]
+    # a nonzero pivot. However, we must also include any columns that have nonzero
+    # entries, even if they didn't get pivots during processing (this can happen when
+    # m > n and some columns have nonzero entries only in the top m-n rows).
+    start_col = k
+    for col in range(k):
+        # Check if this column has any nonzero entry
+        if any(A[row][col] != 0 for row in range(m)):
+            start_col = col
+            break
+
+    # If we're including columns that were skipped (start_col < k), we need to
+    # perform additional cleanup to maintain proper HNF form.
+    if start_col < k:
+        # Process the skipped columns to create proper HNF structure
+        # Work through columns from start_col to n-1, creating pivots where possible
+        for col in range(start_col, n):
+            # Find the first nonzero entry in this column (potential pivot row)
+            pivot_row = None
+            for row in range(m):
+                if A[row][col] != 0:
+                    pivot_row = row
+                    break
+
+            if pivot_row is None:
+                continue  # Column is entirely zero, skip it
+
+            # Make pivot positive
+            if A[pivot_row][col] < 0:
+                for row in range(m):
+                    A[row][col] = -A[row][col]
+
+            pivot = A[pivot_row][col]
+
+            # Zero out entries to the left of the pivot in the same row
+            for col_left in range(col):
+                if A[pivot_row][col_left] != 0:
+                    # Use extended GCD to reduce this entry
+                    u, v, d = _gcdex(A[pivot_row][col], A[pivot_row][col_left])
+                    r = A[pivot_row][col] // d
+                    s = A[pivot_row][col_left] // d
+                    # Column operation that zeros out A[pivot_row][col_left]
+                    add_columns(A, col, col_left, u, v, -s, r)
+                    # Update pivot value after the operation
+                    pivot = A[pivot_row][col]
+                    # After this operation, A[pivot_row][col_left] should be 0
+
+            # Reduce entries to the right using the pivot
+            for col_right in range(col + 1, n):
+                if A[pivot_row][col_right] != 0:
+                    q = A[pivot_row][col_right] // pivot
+                    add_columns(A, col_right, col, 1, -q, 0, 1)
+
+    # After all processing, remove any columns that are entirely zero
+    result_cols = []
+    for col in range(n):
+        if any(A[row][col] != 0 for row in range(m)):
+            result_cols.append(col)
+
+    if not result_cols:
+        # All columns are zero, return empty matrix
+        return DomainMatrix.from_rep(A)[:, n:]
+
+    # Build result with only non-zero columns
+    result = [[A[row][col] for col in result_cols] for row in range(m)]
+    return DomainMatrix(result, (m, len(result_cols)), ZZ)
 
 
 def _hermite_normal_form_modulo_D(A, D):
