@@ -91,6 +91,7 @@ def test_point():
     assert (-p3).__rsub__(p4) == p3.midpoint(p4).scale(2, 2)
 
     assert p4 * 5 == Point(5, 5)
+    assert 5 * p4 == Point(5, 5)
     assert p4 / 5 == Point(0.2, 0.2)
 
     raises(ValueError, lambda: Point(0, 0) + 10)
@@ -168,6 +169,7 @@ def test_point3D():
 
 
     assert p4 * 5 == Point3D(5, 5, 5)
+    assert 5 * p4 == Point3D(5, 5, 5)
     assert p4 / 5 == Point3D(0.2, 0.2, 0.2)
 
     raises(ValueError, lambda: Point3D(0, 0, 0) + 10)
@@ -379,6 +381,38 @@ def test__normalize_dimension():
     assert Point._normalize_dimension(
         Point(1, 2), Point(3, 4, 0), on_morph='ignore') == [
         Point(1, 2, 0), Point(3, 4, 0)]
+
+
+def test_rmul():
+    """Test reverse multiplication (scalar * Point) and addition with Mul expressions."""
+    from sympy import sympify
+
+    # Test basic reverse multiplication with integers
+    point1 = Point(0, 0)
+    point2 = Point(1, 1)
+
+    # Integer multiplication should be commutative
+    assert point2 * 2 == 2 * point2
+    assert point2 * 2 == Point(2, 2)
+
+    # Test with addition - this is the original bug report
+    # When using sympify(2.0), the result is a Mul expression initially,
+    # but __add__ should handle it correctly
+    result1 = point1 + point2 * sympify(2.0)
+    result2 = point1 + sympify(2.0) * point2
+    assert result1 == result2
+    assert result1 == Point(2.0, 2.0)
+
+    # Test with Point3D
+    point3d = Point3D(1, 2, 3)
+    assert point3d * 2 == 2 * point3d
+    assert 2 * point3d == Point3D(2, 4, 6)
+
+    # Test with symbolic expressions
+    from sympy.abc import x
+    point_sym = Point(x, x)
+    assert point_sym * 3 == 3 * point_sym
+    assert point1 + 3 * point_sym == Point(3*x, 3*x)
 
 
 def test_direction_cosine():

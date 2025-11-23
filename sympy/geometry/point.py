@@ -213,6 +213,20 @@ class Point(GeometryEntity):
         sympy.geometry.point.Point.translate
 
         """
+        # Handle Mul expressions like (scalar * Point)
+        from sympy.core.mul import Mul
+        if isinstance(other, Mul):
+            # Check if this is a scalar multiplication of a Point
+            points = [arg for arg in other.args if isinstance(arg, Point)]
+            scalars = [arg for arg in other.args if not isinstance(arg, Point)]
+            if len(points) == 1 and scalars:
+                # Extract the point and scalar factor
+                point = points[0]
+                # Compute the scalar as the product of all non-Point arguments
+                scalar = Mul(*scalars) if len(scalars) > 1 else scalars[0]
+                # Multiply the point by the scalar to get a proper Point object
+                other = point * scalar
+
         try:
             s, o = Point._normalize_dimension(self, Point(other, evaluate=False))
         except TypeError:
@@ -282,6 +296,19 @@ class Point(GeometryEntity):
         """Negate the point."""
         coords = [-x for x in self.args]
         return Point(coords, evaluate=False)
+
+    def __rmul__(self, factor):
+        """Multiply point's coordinates by a factor.
+
+        This method is called when a Point is multiplied from the right
+        (i.e., factor * Point), enabling commutative multiplication.
+
+        See Also
+        ========
+
+        sympy.geometry.point.Point.__mul__
+        """
+        return self.__mul__(factor)
 
     def __sub__(self, other):
         """Subtract two points, or subtract a factor from this point's
