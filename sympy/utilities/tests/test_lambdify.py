@@ -1496,3 +1496,40 @@ def test_lambdify_cse():
             f = case.lambdify(cse=cse)
             result = f(*case.num_args)
             case.assertAllClose(result)
+
+
+def test_mod_negative():
+    # Test for issue with -Mod(x, y) being incorrectly printed as -x % y
+    # instead of -(x % y) when modules=[]
+    # In Python, -x % y is parsed as (-x) % y, not -(x % y)
+    from sympy import Mod
+    import inspect
+
+    # Test basic case: -Mod(x, y)
+    expr = -Mod(x, y)
+    g = lambdify([x, y], expr, modules=[])
+    assert g(3, 7) == -3, f"Expected -3, got {g(3, 7)}"
+
+    # Verify the generated code doesn't have the bug pattern
+    source = inspect.getsource(g)
+    assert '-x % y' not in source, "Generated code should not contain '-x % y'"
+
+    # Test with coefficient: -2 * Mod(x, y)
+    expr2 = -2 * Mod(x, y)
+    h = lambdify([x, y], expr2, modules=[])
+    assert h(3, 7) == -6, f"Expected -6, got {h(3, 7)}"
+
+    # Test positive case still works: 2 * Mod(x, y)
+    expr3 = 2 * Mod(x, y)
+    k = lambdify([x, y], expr3, modules=[])
+    assert k(3, 7) == 6, f"Expected 6, got {k(3, 7)}"
+
+    # Test with different modules
+    for mod in [None, 'math', 'numpy', 'mpmath']:
+        try:
+            f = lambdify([x, y], expr, modules=mod)
+            result = f(3, 7)
+            assert result == -3, f"Expected -3 with modules={mod}, got {result}"
+        except ImportError:
+            # Module not available, skip
+            pass

@@ -496,6 +496,17 @@ class CodePrinter(StrPrinter):
                 b_str[b.index(item.base)] = "(%s)" % b_str[b.index(item.base)]
 
         if not b:
+            # If we have a unary minus sign, we need to ensure that Mod expressions
+            # are parenthesized. In Python, % has higher precedence than unary -,
+            # so -x % y is parsed as (-x) % y, not -(x % y).
+            # Similarly, -2*x % y is parsed as ((-2)*x) % y, not -2*(x % y).
+            if sign == '-':
+                from sympy.core.mod import Mod
+                # Check if any item in a is a Mod
+                for i, item in enumerate(a):
+                    if isinstance(item, Mod):
+                        # Wrap the Mod expression in parentheses
+                        a_str[i] = '(' + a_str[i] + ')'
             return sign + '*'.join(a_str)
         elif len(b) == 1:
             return sign + '*'.join(a_str) + "/" + b_str[0]
