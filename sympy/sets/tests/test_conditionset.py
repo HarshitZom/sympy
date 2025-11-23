@@ -171,6 +171,26 @@ def test_contains():
     assert ConditionSet(x, y > 5, Interval(1, 7)
         ).contains(w) == And(Contains(w, Interval(1, 7)), y > 5)
 
+
+def test_subs_with_imageset():
+    """Test that subs works correctly with ConditionSet containing ImageSet.
+    This is a regression test for the issue where subs would incorrectly
+    replace the dummy symbol with the substituted value.
+    """
+    from sympy import imageset, Lambda, asin
+    from sympy.abc import n
+    # Create an ImageSet with a free variable y
+    img = imageset(Lambda(n, 2*n*pi + asin(y)), S.Integers)
+    # Create a ConditionSet with ImageSet as base_set
+    cs = ConditionSet(x, Contains(y, Interval(-1, 1)), img)
+    # Substitute y with a concrete value - should return the ImageSet with y substituted
+    result = cs.subs(y, S(1)/3)
+    expected = imageset(Lambda(n, 2*n*pi + asin(S(1)/3)), S.Integers)
+    assert result == expected
+    # Test with value outside the condition range (should give EmptySet)
+    assert cs.subs(y, 2) == S.EmptySet
+
+
 @XFAIL
 def test_failing_contains():
     # XXX This may have to return unevaluated Contains object
