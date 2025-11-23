@@ -173,6 +173,20 @@ def test_residue():
     raises(NotImplementedError, lambda: nthroot_mod(16, 5, 36))
     raises(NotImplementedError, lambda: nthroot_mod(9, 16, 36))
 
+    # Test case for issue: when a % p == 0, x = 0 is a root
+    assert nthroot_mod(17*17, 5, 17) == 0
+    assert nthroot_mod(17*17, 5, 17, True) == [0]
+    assert nthroot_mod(49, 3, 7) == 0
+    assert nthroot_mod(49, 3, 7, True) == [0]
+    assert nthroot_mod(22, 5, 11) == 0
+    assert nthroot_mod(22, 5, 11, True) == [0]
+    assert nthroot_mod(0, 3, 7) == 0
+    assert nthroot_mod(0, 3, 7, True) == [0]
+    # Verify the roots
+    assert pow(0, 5, 17) == (17*17) % 17
+    assert pow(0, 3, 7) == 49 % 7
+    assert pow(0, 5, 11) == 22 % 11
+
     for p in primerange(5, 100):
         qv = range(3, p, 4)
         for q in qv:
