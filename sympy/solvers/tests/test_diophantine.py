@@ -922,6 +922,24 @@ def test_issue_9538():
     raises(TypeError, lambda: diophantine(eq, syms=set([y,x])))
 
 
+def test_diophantine_permute_sign_with_syms():
+    # Test that permute=True works correctly regardless of syms order
+    from sympy.abc import n, m
+    eq = n**4 + m**4 - 2**4 - 3**4
+
+    # Get base solution
+    base_sol = diophantine(eq)
+    assert base_sol == set([(2, 3)])
+
+    # Complete solution with permute=True
+    complete_soln = set(signed_permutations((2, 3)))
+
+    # All three ways should give the same complete solution
+    assert diophantine(eq, permute=True) == complete_soln
+    assert diophantine(eq, syms=(m, n), permute=True) == complete_soln
+    assert diophantine(eq, syms=(n, m), permute=True) == complete_soln
+
+
 def test_ternary_quadratic():
     # solution with 3 parameters
     s = diophantine(2*x**2 + y**2 - 2*z**2)
