@@ -1,7 +1,7 @@
 from sympy import S, Symbol
 from sympy.core.logic import fuzzy_and, fuzzy_bool, fuzzy_not, fuzzy_or
 from sympy.core.relational import Eq
-from sympy.sets.sets import FiniteSet, Interval, Set, Union
+from sympy.sets.sets import FiniteSet, Interval, ProductSet, Set, Union
 from sympy.sets.fancysets import Complexes, Reals, Range, Rationals
 from sympy.multipledispatch import dispatch
 
@@ -133,3 +133,18 @@ def is_subset_sets(a, b): # noqa:F811
 @dispatch(Rationals, Range)  # type: ignore # noqa:F811
 def is_subset_sets(a, b): # noqa:F811
     return False
+
+@dispatch(ProductSet, Set)  # type: ignore # noqa:F811
+def is_subset_sets(a_ps, b): # noqa:F811
+    # For ProductSet to be a subset of another set, all elements of the
+    # product must be contained in the other set.
+    # If the ProductSet is iterable (all constituent sets are finite),
+    # we can check each element.
+    if a_ps.is_iterable:
+        from sympy.core.containers import Tuple
+        # Check if all elements of the ProductSet are in b
+        # ProductSet iteration returns Python tuples, so we need to convert them
+        return fuzzy_and(b._contains(Tuple(*elem)) for elem in a_ps)
+    # For non-iterable ProductSets, we can't determine the subset relationship
+    # without additional information, so return None
+    return None

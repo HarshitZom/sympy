@@ -628,6 +628,42 @@ def test_ProductSet_is_empty():
     assert ProductSet(Interval(x, 1), S.Reals).is_empty == None
 
 
+def test_ProductSet_is_subset():
+    # Test for issue where ProductSet.is_subset gave wrong results
+    # See https://github.com/sympy/sympy/issues/18956
+    a = FiniteSet(1, 2)
+    b = ProductSet(a, a)
+    c = FiniteSet((1, 1), (1, 2), (2, 1), (2, 2))
+
+    # b and c contain the same elements, so both should be subsets of each other
+    assert b.is_subset(c) == True
+    assert c.is_subset(b) == True
+
+    # Test ProductSet is NOT a subset when elements are missing
+    d = FiniteSet((1, 1), (1, 2))
+    assert b.is_subset(d) == False
+    assert d.is_subset(b) == True
+
+    # Test with superset (FiniteSet with extra elements)
+    e = FiniteSet((1, 1), (1, 2), (2, 1), (2, 2), (3, 3))
+    assert b.is_subset(e) == True
+    assert e.is_subset(b) == False
+
+    # Test with single element ProductSet
+    f = FiniteSet(1)
+    g = FiniteSet(2)
+    h = ProductSet(f, g)
+    i = FiniteSet((1, 2))
+    assert h.is_subset(i) == True
+    assert i.is_subset(h) == True
+
+    # Test empty ProductSet is subset of any set
+    empty_set = FiniteSet()
+    empty_prod = ProductSet(empty_set, a)
+    assert empty_prod.is_subset(c) == True
+    assert c.is_subset(empty_prod) == False
+
+
 def test_interval_subs():
     a = Symbol('a', real=True)
 
