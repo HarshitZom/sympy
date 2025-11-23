@@ -657,7 +657,17 @@ def test_infinitely_indexed_set_2():
 def test_imageset_intersect_real():
     from sympy import I
     from sympy.abc import n
-    assert imageset(Lambda(n, n + (n - 1)*(n + 1)*I), S.Integers).intersect(S.Reals) == Complement(S.Integers, FiniteSet((-1, 1)))
+    # Test issue #19513 fix: intersection of imageset with Reals
+    # For n + (n-1)*(n+1)*I, the imaginary part is (n-1)*(n+1) which is 0 when n=-1 or n=1
+    S1 = imageset(Lambda(n, n + (n - 1)*(n + 1)*I), S.Integers)
+    result = S1.intersect(S.Reals)
+    assert result == FiniteSet(-1, 1)
+    # Verify membership
+    assert 2 not in result
+    assert -1 in result
+    assert 1 in result
+    assert 0 not in result
+
     s = ImageSet(
         Lambda(n, -I*(I*(2*pi*n - pi/4) + log(Abs(sqrt(-I))))),
         S.Integers)
