@@ -2195,16 +2195,20 @@ class PermutationGroup(Basic):
                 # respect to the already discovere ones
                 minimal = True
                 to_remove = []
+                indices_to_remove = []
                 for i, r in enumerate(rep_blocks):
                     if len(r) > len(rep) and rep.issubset(r):
                         # i-th block system is not minimal
-                        del num_blocks[i], blocks[i]
+                        indices_to_remove.append(i)
                         to_remove.append(rep_blocks[i])
                     elif len(r) < len(rep) and r.issubset(rep):
                         # the system being checked is not minimal
                         minimal = False
                         break
-                # remove non-minimal representative blocks
+                # remove non-minimal block systems and representative blocks
+                # Remove in reverse order to avoid index shifting issues
+                for i in reversed(indices_to_remove):
+                    del num_blocks[i], blocks[i]
                 rep_blocks = [r for r in rep_blocks if r not in to_remove]
 
                 if minimal and num_block not in num_blocks:

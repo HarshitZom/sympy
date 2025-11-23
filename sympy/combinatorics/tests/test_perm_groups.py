@@ -905,6 +905,16 @@ def test_sylow_subgroup():
     assert G.order() % S.order() == 0
     assert G.order()/S.order() % 2 > 0
 
+    # Test cases for issue with DihedralGroup
+    # These used to raise IndexError due to bug in minimal_blocks()
+    G = DihedralGroup(18)
+    S = G.sylow_subgroup(2)
+    assert S.order() == 4
+
+    G = DihedralGroup(50)
+    S = G.sylow_subgroup(2)
+    assert S.order() == 4
+
 
 @slow
 def test_presentation():
