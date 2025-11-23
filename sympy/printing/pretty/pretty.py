@@ -819,7 +819,45 @@ class PrettyPrinter(Printer):
         return self._print(B.blocks)
 
     def _print_MatAdd(self, expr):
-        return self._print_seq(expr.args, None, None, ' + ')
+        from sympy.matrices.expressions.matmul import MatMul
+
+        terms = list(expr.args)
+        pforms = []
+
+        for i, term in enumerate(terms):
+            pform = self._print(term)
+
+            # Check if the term has a negative coefficient (starts with -)
+            if i > 0:
+                # For subsequent terms, check if term is negative
+                s = self._print(term)
+                # Convert prettyForm to string to check if it starts with -
+                if hasattr(s, '__str__'):
+                    s_str = str(s)
+                else:
+                    s_str = s
+
+                if term.is_Mul and _coeff_isneg(term):
+                    # Negate the term and use minus sign
+                    pform = self._print(-term)
+                    pform = prettyForm(*stringPict.next(' - ', pform))
+                    pforms.append(pform)
+                    continue
+
+            if i == 0:
+                pforms.append(pform)
+            else:
+                pform = prettyForm(*stringPict.next(' + ', pform))
+                pforms.append(pform)
+
+        if not pforms:
+            return prettyForm('')
+
+        result = pforms[0]
+        for pform in pforms[1:]:
+            result = prettyForm(*stringPict.next(result, pform))
+
+        return result
 
     def _print_MatMul(self, expr):
         args = list(expr.args)

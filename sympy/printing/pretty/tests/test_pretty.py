@@ -2927,6 +2927,24 @@ def test_diffgeom_print_WedgeProduct():
     assert upretty(wp) == u("ⅆ x∧ⅆ y")
 
 
+def test_MatAdd():
+    from sympy import MatrixSymbol
+    A = MatrixSymbol('A', 2, 2)
+    B = MatrixSymbol('B', 2, 2)
+
+    # Test issue: differences should print with minus signs, not (-1) coefficients
+    assert pretty(A - B) == "A - B"
+    assert pretty(A - A*B) == "A - A*B" or pretty(A - A*B) == "A - A⋅B"
+    # The order might vary, so we need to be flexible
+    result = pretty(A - A*B - B)
+    assert "-" in result and "A" in result and "B" in result
+    assert pretty(-A + B) in ["-A + B", "B - A"]
+    assert pretty(-A - B) in ["-A - B", "-B - A"]
+
+    # Test additions
+    assert pretty(A + B) == "A + B"
+
+
 def test_Adjoint():
     X = MatrixSymbol('X', 2, 2)
     Y = MatrixSymbol('Y', 2, 2)

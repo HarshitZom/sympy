@@ -745,6 +745,22 @@ def test_MatMul_MatAdd():
     assert str(2*(MatrixSymbol("X", 2, 2) + MatrixSymbol("Y", 2, 2))) == \
         "2*(X + Y)"
 
+def test_MatAdd():
+    from sympy import MatrixSymbol
+    A = MatrixSymbol('A', 2, 2)
+    B = MatrixSymbol('B', 2, 2)
+
+    # Test issue: differences should print with minus signs, not (-1) coefficients
+    assert str(A - B) == "A - B"
+    assert str(A - A*B) == "A - A*B"
+    assert str(A - A*B - B) == "A - A*B - B"
+    assert str(-A + B) == "-A + B"
+    assert str(-A - B) == "-A - B"
+
+    # Test additions
+    assert str(A + B) == "A + B"
+    assert str(A + A*B) == "A + A*B"
+
 def test_MatrixSlice():
     from sympy.matrices.expressions import MatrixSymbol
     assert str(MatrixSymbol('X', 10, 10)[:5, 1:9:2]) == 'X[:5, 1:9:2]'
