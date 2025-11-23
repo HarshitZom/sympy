@@ -96,3 +96,30 @@ def test_NumPyPrinter_print_seq():
     n = NumPyPrinter()
 
     assert n._print_seq(range(2)) == '(0, 1,)'
+
+
+def test_Indexed():
+    from sympy.tensor import IndexedBase, Idx
+    p = PythonCodePrinter()
+
+    # Test basic indexed object
+    x = IndexedBase('x')
+    assert p.doprint(x[0]) == 'x[0]'
+
+    # Test indexed with multiple indices
+    i, j, k = symbols('i j k', cls=Idx)
+    assert p.doprint(x[i]) == 'x[i]'
+    assert p.doprint(x[i, j]) == 'x[i, j]'
+    assert p.doprint(x[i, j, k]) == 'x[i, j, k]'
+
+    # Test with expressions as indices
+    assert p.doprint(x[i + 1]) == 'x[i + 1]'
+    assert p.doprint(x[2*i, j - 1]) == 'x[2*i, j - 1]'
+
+    # Test pycode function
+    assert pycode(x[0]) == 'x[0]'
+    assert pycode(x[i, j]) == 'x[i, j]'
+
+    # Test Idx printing
+    assert p.doprint(i) == 'i'
+    assert p.doprint(j) == 'j'
