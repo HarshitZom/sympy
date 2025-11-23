@@ -265,6 +265,12 @@ def test_PolyElement_as_expr():
     assert f != g
     assert f.as_expr(X, Y, Z) == g
 
+    # Test with different symbol names (issue #XXXX)
+    U, V, W = symbols("u,v,w")
+    g_uvw = 3*U**2*V - U*V*W + 7*W**3 + 1
+    assert f.as_expr(U, V, W) == g_uvw
+    assert f.as_expr(U, V, W) != g  # Different from x,y,z expression
+
     raises(ValueError, lambda: f.as_expr(X))
 
     R, = ring("", ZZ)

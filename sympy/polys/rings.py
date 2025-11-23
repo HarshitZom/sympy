@@ -616,9 +616,44 @@ class PolyElement(DomainElement, DefaultPrinting, CantSympify, dict):
             return new_ring.from_dict(self, self.ring.domain)
 
     def as_expr(self, *symbols):
+        """
+        Convert this polynomial element to a SymPy expression.
+
+        Parameters
+        ==========
+
+        symbols : Symbol, optional
+            Custom symbols to use in the expression. If not provided,
+            the ring's symbols are used. The number of symbols must
+            match the number of generators in the ring.
+
+        Returns
+        =======
+
+        Expr : SymPy expression
+
+        Examples
+        ========
+
+        >>> from sympy import ring, ZZ, symbols
+        >>> R, x, y, z = ring("x,y,z", ZZ)
+        >>> f = 3*x**2*y - x*y*z + 7*z**3 + 1
+
+        Convert to expression using the ring's symbols:
+
+        >>> f.as_expr()
+        3*x**2*y - x*y*z + 7*z**3 + 1
+
+        Convert to expression using custom symbols:
+
+        >>> u, v, w = symbols("u,v,w")
+        >>> f.as_expr(u, v, w)
+        3*u**2*v - u*v*w + 7*w**3 + 1
+
+        """
         if symbols and len(symbols) != self.ring.ngens:
             raise ValueError("not enough symbols, expected %s got %s" % (self.ring.ngens, len(symbols)))
-        else:
+        elif not symbols:
             symbols = self.ring.symbols
 
         return expr_from_dict(self.as_expr_dict(), *symbols)
