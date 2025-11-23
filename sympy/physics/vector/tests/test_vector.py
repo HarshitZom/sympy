@@ -165,3 +165,28 @@ def test_vector_simplify():
     test4 = ((-4 * x * y**2 - 2 * y**3 - 2 * x**2 * y) / (x + y)**2) * N.x
     test4 = test4.simplify()
     assert (test4 & N.x) == -2 * y
+
+
+def test_vector_add_zero():
+    # Test for issue where adding 0 to a Vector raised TypeError
+    N = ReferenceFrame('N')
+
+    # Test adding zero scalar to a vector
+    v1 = N.x + 0
+    assert v1 == N.x
+
+    # Test adding vector to zero scalar (reverse operation)
+    v2 = 0 + N.x
+    assert v2 == N.x
+
+    # Test the original issue: sum() with a list containing vectors and zero vectors
+    result = sum([N.x, 0 * N.x])
+    assert result == N.x
+
+    # Test sum with multiple vectors including zero vectors
+    result2 = sum([N.x, N.y, 0 * N.x, 0 * N.y])
+    assert result2 == N.x + N.y
+
+    # Test that zero vector equals zero scalar
+    assert Vector(0) == 0
+    assert 0 * N.x == 0
