@@ -183,3 +183,13 @@ def test_issue_5653():
 
 def test_sqrt_ratcomb():
     assert sqrtdenest(sqrt(1 + r3) + sqrt(3 + 3*r3) - sqrt(10 + 6*r3)) == 0
+
+
+def test_issue_12420():
+    # Test that expressions containing complex I are handled without IndexError
+    # See issue #12420
+    from sympy import I
+    expr = (3 - sqrt(2)*sqrt(4 + 3*I) + 3*I)/2
+    # Should not raise IndexError, should return expr unchanged or simplified
+    result = sqrtdenest(expr)
+    assert result is not None  # Just ensure it doesn't crash

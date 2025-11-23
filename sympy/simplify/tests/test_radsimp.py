@@ -423,3 +423,17 @@ def test_issue_14608():
     raises(AttributeError, lambda: collect(a*b + b*a, a))
     assert collect(x*y + y*(x+1), a) == x*y + y*(x+1)
     assert collect(x*y + y*(x+1) + a*b + b*a, y) == y*(2*x + 1) + a*b + b*a
+
+
+def test_split_surds_empty():
+    # Test that split_surds handles expressions without surds correctly
+    # Related to issue #12420
+    from sympy.simplify.radsimp import split_surds, _split_gcd
+    # Test _split_gcd with empty input
+    assert _split_gcd() == (S.One, [], [])
+    # Test split_surds with expression containing no surds (powers)
+    expr = S(3) + I
+    g, a, b = split_surds(expr)
+    assert g == 1
+    assert a == 0
+    assert b == expr
