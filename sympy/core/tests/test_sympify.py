@@ -512,6 +512,11 @@ def test_kernS():
     assert kernS('(1-2.*(1-y)*x)') == 1 - 2.*x*(1 - y)
     one = kernS('x - (x - 1)')
     assert one != 1 and one.expand() == 1
+    # Test for UnboundLocalError bug - expressions without spaces
+    # that don't trigger the kern logic should still work
+    assert kernS('(2*x)/(x-1)') == 2*x/(x - 1)
+    assert kernS('x+y') == x + y
+    assert kernS('(a+b)/(c-d)') == (Symbol('a') + Symbol('b'))/(Symbol('c') - Symbol('d'))
 
 
 def test_issue_6540_6552():
