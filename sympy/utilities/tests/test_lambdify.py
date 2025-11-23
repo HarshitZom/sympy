@@ -1198,6 +1198,52 @@ def test_issue_14941():
     assert f3(2, 3) == [3, 2]
 
 
+def test_single_element_tuple():
+    """Test that single-element tuples are correctly generated.
+
+    This is a regression test for an issue where lambdify would generate
+    (1) instead of (1,) for single-element tuples, causing them to be
+    interpreted as integers instead of tuples.
+    """
+    # Test single-element tuple
+    f1 = lambdify([], tuple([1]))
+    result1 = f1()
+    assert isinstance(result1, tuple), f"Expected tuple, got {type(result1)}"
+    assert result1 == (1,), f"Expected (1,), got {result1}"
+    # Verify generated code has trailing comma
+    assert '(1,)' in inspect.getsource(f1)
+
+    # Test two-element tuple (should work as before)
+    f2 = lambdify([], tuple([1, 2]))
+    result2 = f2()
+    assert isinstance(result2, tuple)
+    assert result2 == (1, 2)
+
+    # Test empty tuple
+    f3 = lambdify([], tuple([]))
+    result3 = f3()
+    assert isinstance(result3, tuple)
+    assert result3 == ()
+
+    # Test nested single-element tuples
+    f4 = lambdify([], (tuple([1]),))
+    result4 = f4()
+    assert isinstance(result4, tuple)
+    assert result4 == ((1,),)
+    assert '((1,),)' in inspect.getsource(f4)
+
+    # Test with symbolic expressions
+    f5 = lambdify(x, (x,))
+    result5 = f5(5)
+    assert isinstance(result5, tuple)
+    assert result5 == (5,)
+
+    # Test mixed structure
+    f6 = lambdify([], [(1,), [2], (3, 4)])
+    result6 = f6()
+    assert result6 == [(1,), [2], (3, 4)]
+
+
 def test_lambdify_Derivative_arg_issue_16468():
     f = Function('f')(x)
     fx = f.diff()

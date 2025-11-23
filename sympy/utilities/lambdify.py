@@ -961,7 +961,11 @@ def _recursive_to_string(doprint, arg):
             left, right = "()"
         else:
             raise NotImplementedError("unhandled type: %s, %s" % (type(arg), arg))
-        return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right
+        elements = ', '.join(_recursive_to_string(doprint, e) for e in arg)
+        # For single-element tuples, add a trailing comma to maintain tuple semantics
+        if isinstance(arg, tuple) and len(arg) == 1:
+            return left + elements + ',' + right
+        return left + elements + right
     elif isinstance(arg, str):
         return arg
     else:
