@@ -511,6 +511,53 @@ def test_posify():
     assert str(Sum(posify(1/x**n)[0], (n,1,3)).expand()) == \
         'Sum(_x**(-n), (n, 1, 3))'
 
+    # Test that posify preserves assumptions compatible with positive
+    # Test finite assumption
+    x_finite = Symbol('x', finite=True)
+    xp, _ = posify(x_finite)
+    assert xp.is_finite is True
+    assert xp.is_positive is True
+
+    # Test integer assumption
+    x_int = Symbol('x', integer=True)
+    xp, _ = posify(x_int)
+    assert xp.is_integer is True
+    assert xp.is_positive is True
+
+    # Test rational assumption
+    x_rat = Symbol('x', rational=True)
+    xp, _ = posify(x_rat)
+    assert xp.is_rational is True
+    assert xp.is_positive is True
+
+    # Test even assumption
+    x_even = Symbol('x', even=True)
+    xp, _ = posify(x_even)
+    assert xp.is_even is True
+    assert xp.is_positive is True
+    assert xp.is_integer is True  # even implies integer
+
+    # Test odd assumption
+    x_odd = Symbol('x', odd=True)
+    xp, _ = posify(x_odd)
+    assert xp.is_odd is True
+    assert xp.is_positive is True
+    assert xp.is_integer is True  # odd implies integer
+
+    # Test prime assumption
+    x_prime = Symbol('x', prime=True)
+    xp, _ = posify(x_prime)
+    assert xp.is_prime is True
+    assert xp.is_positive is True
+    assert xp.is_integer is True  # prime implies integer
+
+    # Test multiple assumptions
+    x_multi = Symbol('x', finite=True, integer=True)
+    xp, _ = posify(x_multi)
+    assert xp.is_finite is True
+    assert xp.is_integer is True
+    assert xp.is_positive is True
+
 
 def test_issue_4194():
     # simplify should call cancel

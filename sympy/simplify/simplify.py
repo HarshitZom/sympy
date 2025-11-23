@@ -209,6 +209,10 @@ def posify(eq):
     processing of expressions, especially those involving powers and
     logarithms.
 
+    The positive dummy symbols will preserve assumptions that are compatible
+    with being positive, such as 'finite', 'integer', 'rational', 'even',
+    'odd', 'prime', etc.
+
     A dictionary that can be sent to subs to restore eq to its original
     symbols is also returned.
 
@@ -236,6 +240,15 @@ def posify(eq):
     [_x**2 - 4, _x]
     >>> solve(*eq_x)
     [2]
+
+    Assumptions that are compatible with positive=True are preserved:
+
+    >>> x = Symbol('x', finite=True)
+    >>> xp, _ = posify(x)
+    >>> xp.is_finite
+    True
+    >>> xp.is_positive
+    True
     """
     eq = sympify(eq)
     if iterable(eq):
@@ -251,8 +264,25 @@ def posify(eq):
             eq[i] = e.subs(reps)
         return f(eq), {r: s for s, r in reps.items()}
 
-    reps = {s: Dummy(s.name, positive=True)
-                 for s in eq.free_symbols if s.is_positive is None}
+    # Preserve certain assumptions that are compatible with being positive
+    # These are assumptions that don't conflict with positive=True
+    preserved_assumptions = (
+        'finite', 'infinite', 'integer', 'noninteger',
+        'rational', 'irrational', 'algebraic', 'transcendental',
+        'even', 'odd', 'prime', 'composite', 'commutative'
+    )
+
+    reps = {}
+    for s in eq.free_symbols:
+        if s.is_positive is None:
+            # Collect assumptions to preserve
+            assumptions = {'positive': True}
+            for assumption in preserved_assumptions:
+                value = getattr(s, 'is_' + assumption)
+                if value is not None:
+                    assumptions[assumption] = value
+            reps[s] = Dummy(s.name, **assumptions)
+
     eq = eq.subs(reps)
     return eq, {r: s for s, r in reps.items()}
 
