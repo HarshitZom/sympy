@@ -315,34 +315,36 @@ def _check_homomorphism(domain, codomain, images):
         rels = domain.presentation().relators
     identity = codomain.identity
 
+    # For PermutationGroups, create a mapping from symbols to images
+    if isinstance(domain, PermutationGroup):
+        # Get the symbols from the presentation generators
+        symbols = gens[0].group.symbols
+        # Map symbols to their images
+        symbol_to_image = {}
+        for sym, dom_gen in zip(symbols, domain.generators):
+            symbol_to_image[sym] = images[dom_gen]
+
     def _image(r):
         if r.is_identity:
             return identity
         else:
             w = identity
             r_arr = r.array_form
-            i = 0
-            j = 0
-            # i is the index for r and j is for
-            # r_arr. r_arr[j] is the tuple (sym, p)
-            # where sym is the generator symbol
-            # and p is the power to which it is
-            # raised while r[i] is a generator
-            # (not just its symbol) or the inverse of
-            # a generator - hence the need for
-            # both indices
-            while i < len(r):
-                power = r_arr[j][1]
-                if isinstance(domain, PermutationGroup) and r[i] in gens:
-                    s = domain.generators[gens.index(r[i])]
-                else:
+            # For PermutationGroups, use the symbol mapping
+            if isinstance(domain, PermutationGroup):
+                for sym, power in r_arr:
+                    # sym is a Symbol from the array_form
+                    w = w * symbol_to_image[sym]**power
+            else:
+                # For FpGroups and FreeGroups, use the original approach
+                i = 0
+                for j, (sym, power) in enumerate(r_arr):
                     s = r[i]
-                if s in images:
-                    w = w*images[s]**power
-                elif s**-1 in images:
-                    w = w*images[s**-1]**power
-                i += abs(power)
-                j += 1
+                    if s in images:
+                        w = w*images[s]**power
+                    elif s**-1 in images:
+                        w = w*images[s**-1]**power
+                    i += abs(power)
             return w
 
     for r in rels:

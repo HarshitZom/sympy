@@ -107,3 +107,18 @@ def test_check_homomorphism():
     b = Permutation(1,3)
     G = PermutationGroup([a, b])
     raises(ValueError, lambda: homomorphism(G, G, [a], [a]))
+
+def test_identity_homomorphism():
+    # Test for issue where identity homomorphism on PermutationGroup failed
+    # when relators contained inverted generators
+    D3 = DihedralGroup(3)
+    T = homomorphism(D3, D3, D3.generators, D3.generators)
+    assert T.is_isomorphism()
+    # Verify it acts as identity
+    for g in D3.generators:
+        assert T(g) == g
+
+    # Test with other groups
+    C5 = CyclicGroup(5)
+    T = homomorphism(C5, C5, C5.generators, C5.generators)
+    assert T.is_isomorphism()
