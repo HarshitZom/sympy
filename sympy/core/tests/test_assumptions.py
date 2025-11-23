@@ -98,26 +98,26 @@ def test_infinity():
     oo = S.Infinity
 
     assert oo.is_commutative is True
-    assert oo.is_integer is None
-    assert oo.is_rational is None
+    assert oo.is_integer is False
+    assert oo.is_rational is False
     assert oo.is_algebraic is None
     assert oo.is_transcendental is None
     assert oo.is_real is True
     assert oo.is_complex is True
-    assert oo.is_noninteger is None
-    assert oo.is_irrational is None
+    assert oo.is_noninteger is True
+    assert oo.is_irrational is False
     assert oo.is_imaginary is False
     assert oo.is_positive is True
     assert oo.is_negative is False
     assert oo.is_nonpositive is False
     assert oo.is_nonnegative is True
-    assert oo.is_even is None
-    assert oo.is_odd is None
+    assert oo.is_even is False
+    assert oo.is_odd is False
     assert oo.is_finite is False
     assert oo.is_infinite is True
     assert oo.is_comparable is True
     assert oo.is_prime is False
-    assert oo.is_composite is None
+    assert oo.is_composite is False
     assert oo.is_number is True
 
 
@@ -125,21 +125,21 @@ def test_neg_infinity():
     mm = S.NegativeInfinity
 
     assert mm.is_commutative is True
-    assert mm.is_integer is None
-    assert mm.is_rational is None
+    assert mm.is_integer is False
+    assert mm.is_rational is False
     assert mm.is_algebraic is None
     assert mm.is_transcendental is None
     assert mm.is_real is True
     assert mm.is_complex is True
-    assert mm.is_noninteger is None
-    assert mm.is_irrational is None
+    assert mm.is_noninteger is True
+    assert mm.is_irrational is False
     assert mm.is_imaginary is False
     assert mm.is_positive is False
     assert mm.is_negative is True
     assert mm.is_nonpositive is True
     assert mm.is_nonnegative is False
-    assert mm.is_even is None
-    assert mm.is_odd is None
+    assert mm.is_even is False
+    assert mm.is_odd is False
     assert mm.is_finite is False
     assert mm.is_infinite is True
     assert mm.is_comparable is True
@@ -1062,3 +1062,21 @@ def test_issue_16313():
     assert (l*x).is_real is False
     assert (l*x*x).is_real is None  # since x*x can be a real number
     assert (-x).is_positive is False
+
+
+def test_integer_even_odd_implies_finite():
+    # Test that integer, even, and odd all imply finite
+    # See issue: is_even does not imply is_finite
+    m = Symbol('m', even=True)
+    assert m.is_even is True
+    assert m.is_integer is True
+    assert m.is_finite is True
+
+    n = Symbol('n', odd=True)
+    assert n.is_odd is True
+    assert n.is_integer is True
+    assert n.is_finite is True
+
+    p = Symbol('p', integer=True)
+    assert p.is_integer is True
+    assert p.is_finite is True
