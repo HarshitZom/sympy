@@ -591,3 +591,51 @@ def test_physics_constant():
 
     assert not meter.is_physical_constant
     assert not joule.is_physical_constant
+
+
+def test_collect_factor_and_dimension_with_equivalent_dimensions():
+    """Test that _collect_factor_and_dimension detects equivalent dimensions in addition."""
+    from sympy.physics.units import velocity, acceleration, time
+
+    # Create custom quantities
+    v1 = Quantity('v1')
+    SI.set_quantity_dimension(v1, velocity)
+    SI.set_quantity_scale_factor(v1, 2 * meter / second)
+
+    a1 = Quantity('a1')
+    SI.set_quantity_dimension(a1, acceleration)
+    SI.set_quantity_scale_factor(a1, -9.8 * meter / second**2)
+
+    t1 = Quantity('t1')
+    SI.set_quantity_dimension(t1, time)
+    SI.set_quantity_scale_factor(t1, 5 * second)
+
+    # Test that a1*t1 + v1 works (acceleration*time is equivalent to velocity)
+    expr1 = a1*t1 + v1
+    factor1, dim1 = SI._collect_factor_and_dimension(expr1)
+    # Check that we get a valid result
+    assert dim1.name == (acceleration*time).name or dim1.name == velocity.name
+    # Verify dimensions are equivalent
+    assert SI.get_dimension_system().equivalent_dims(dim1, velocity)
+    assert SI.get_dimension_system().equivalent_dims(dim1, acceleration*time)
+    # Check the calculated factor value
+    assert factor1 == -47.0  # -9.8 * 5 + 2 = -49 + 2 = -47
+
+    # Test reverse order: v1 + a1*t1
+    expr2 = v1 + a1*t1
+    factor2, dim2 = SI._collect_factor_and_dimension(expr2)
+    assert SI.get_dimension_system().equivalent_dims(dim2, velocity)
+    assert factor2 == -47.0
+
+    # Test with multiple equivalent terms
+    v2 = Quantity('v2')
+    SI.set_quantity_dimension(v2, velocity)
+    SI.set_quantity_scale_factor(v2, 3 * meter / second)
+
+    expr3 = v1 + v2 + a1*t1
+    factor3, dim3 = SI._collect_factor_and_dimension(expr3)
+    assert SI.get_dimension_system().equivalent_dims(dim3, velocity)
+    assert factor3 == -44.0  # 2 + 3 + (-49) = -44
+
+    # Test that non-equivalent dimensions still raise an error
+    raises(ValueError, lambda: SI._collect_factor_and_dimension(v1 + t1))
