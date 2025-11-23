@@ -399,3 +399,42 @@ def test_gamma_matrix_trace():
     t = ps*ps*ps*ps*ps*ps*ps*ps
     r = gamma_trace(t)
     assert r.equals(4*p2*p2*p2*p2)
+
+
+def test_kahane_leading_gamma_matrix_bug():
+    """
+    Test that leading uncontracted gamma matrices maintain their order
+    when kahane_simplify() simplifies contracted matrices.
+
+    This is a regression test for a bug where leading gamma matrices
+    without contractions were being prepended in reverse order.
+    """
+    mu, nu, rho, sigma = tensor_indices("mu, nu, rho, sigma", LorentzIndex)
+
+    # Test case 1: Contracted matrices at the beginning
+    # gamma^mu gamma_mu gamma^rho gamma^sigma should simplify to 4*gamma^rho*gamma^sigma
+    t = G(mu)*G(-mu)*G(rho)*G(sigma)
+    r = kahane_simplify(t)
+    assert r.equals(4*G(rho)*G(sigma))
+
+    # Test case 2: Contracted matrices at the end
+    # gamma^rho gamma^sigma gamma^mu gamma_mu should simplify to 4*gamma^rho*gamma^sigma
+    t = G(rho)*G(sigma)*G(mu)*G(-mu)
+    r = kahane_simplify(t)
+    assert r.equals(4*G(rho)*G(sigma))
+
+    # Test case 3: Multiple leading uncontracted matrices with contraction at end
+    # gamma^rho gamma^sigma gamma^nu gamma^mu gamma_mu should simplify to 4*gamma^rho*gamma^sigma*gamma^nu
+    t = G(rho)*G(sigma)*G(nu)*G(mu)*G(-mu)
+    r = kahane_simplify(t)
+    expected = 4*G(rho)*G(sigma)*G(nu)
+    assert r.equals(expected)
+
+    # Test case 4: Leading matrices with contraction in the middle
+    # gamma^rho gamma^mu gamma_mu gamma^sigma = gamma^rho * 4 * gamma^sigma = 4*gamma^rho*gamma^sigma
+    # But Kahane's formula for gamma^mu gamma_alpha gamma_mu = -2*gamma_alpha
+    t = G(rho)*G(mu)*G(sigma)*G(-mu)
+    r = kahane_simplify(t)
+    # With one matrix in between: gamma^mu gamma^sigma gamma_mu = -2*gamma^sigma
+    expected = -2*G(rho)*G(sigma)
+    assert r.equals(expected)
