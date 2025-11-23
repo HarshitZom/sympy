@@ -91,6 +91,33 @@ def test_Identity_doit():
     assert isinstance(Inn.doit().rows, Mul)
 
 
+def test_Identity_sum():
+    # Test that sum of elements of an identity matrix is n
+    from sympy import symbols
+    i, j = symbols('i j', integer=True)
+    In = Identity(n)
+
+    # Test element access with symbolic indices
+    assert In[i, j] == KroneckerDelta(i, j)
+    assert In[i, i] == 1
+
+    # Test diagonal sum
+    diagonal_sum = Sum(In[i, i], (i, 0, n-1)).doit()
+    assert diagonal_sum == n
+
+    # Test total sum of all elements (should be n, not 0)
+    total_sum = Sum(Sum(In[i, j], (i, 0, n-1)), (j, 0, n-1)).doit()
+    assert total_sum == n
+
+    # Test with refine and assuming (original bug report)
+    from sympy.assumptions import Q, assuming, refine
+    M = MatrixSymbol('M', n, n)
+    with assuming(Q.orthogonal(M)):
+        e = refine((M.T * M).doit())
+        total_sum_orthogonal = Sum(Sum(e[i, j], (i, 0, n-1)), (j, 0, n-1)).doit()
+        assert total_sum_orthogonal == n
+
+
 def test_addition():
     A = MatrixSymbol('A', n, m)
     B = MatrixSymbol('B', n, m)

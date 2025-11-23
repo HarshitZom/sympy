@@ -876,6 +876,24 @@ def eval_sum(f, limits):
     if definite and (dif < 100):
         return eval_sum_direct(f, (i, a, b))
     if isinstance(f, Piecewise):
+        # Try to simplify Piecewise by checking if conditions are always true or false
+        # within the summation range
+        from sympy.logic.boolalg import And
+        from sympy.core.relational import Ge, Le, Gt, Lt
+        newargs = []
+        for expr_val, cond in f.args:
+            # Check if condition is always True within [a, b]
+            # by checking if a <= i <= b implies cond
+            range_cond = And(Ge(i, a), Le(i, b))
+            # Try to simplify the condition with the range assumption
+            from sympy.assumptions import assuming, Q
+            from sympy.assumptions.refine import refine
+            # Check if the condition is equivalent to the range condition
+            if cond == range_cond or (cond == And(Le(a, i), Le(i, b))):
+                # Condition is always true in range, so sum just the expression
+                result = eval_sum(expr_val, limits)
+                if result is not None:
+                    return result
         return None
     # Try to do it symbolically. Even when the number of terms is known,
     # this can save time when b-a is big.

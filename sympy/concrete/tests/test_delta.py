@@ -501,3 +501,22 @@ def test_deltasummation_mul_add_x_kd_add_y_kd():
     assert ds((x + KD(i, k))*(y + KD(i, j)), (j, k, l)) == piecewise_fold(
         Piecewise((KD(i, k) + x, And(k <= i, i <= l)), (0, True)) +
         (l - k + 1)*(KD(i, k) + x)*y)
+
+
+def test_sum_piecewise_from_kronecker_delta():
+    # Test that summing over Piecewise from KroneckerDelta works correctly
+    # This is a regression test for the bug where sum of identity matrix elements was 0
+    n = symbols('n', integer=True, positive=True)
+
+    # When we sum KD(i, j) over i from 0 to n-1, we get Piecewise
+    pw = ds(KD(i, j), (i, 0, n-1))
+    assert pw == Piecewise((1, And(S(0) <= j, j <= n - 1)), (0, True))
+
+    # When we sum this Piecewise over j from 0 to n-1, the condition is always True
+    # so the result should be n, not an unevaluated Sum
+    result = Sum(pw, (j, 0, n-1)).doit()
+    assert result == n
+
+    # Test the double sum directly
+    double_sum = Sum(Sum(KD(i, j), (i, 0, n-1)), (j, 0, n-1)).doit()
+    assert double_sum == n
