@@ -501,6 +501,11 @@ def _TR56(rv, f, g, h, max, pow):
         if not (rv.is_Pow and rv.base.func == f):
             return rv
 
+        # Skip transformation if exponent is not real (e.g., complex numbers like I)
+        # since we cannot compare them with < or >
+        if rv.exp.is_real is False:
+            return rv
+
         if (rv.exp < 0) == True:
             return rv
         if (rv.exp > max) == True:

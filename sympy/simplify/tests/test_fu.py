@@ -81,12 +81,18 @@ def test_TR5():
     assert TR5(sin(x)**2) == -cos(x)**2 + 1
     assert TR5(sin(x)**-2) == sin(x)**(-2)
     assert TR5(sin(x)**4) == (-cos(x)**2 + 1)**2
+    # Test with complex exponent (issue: invalid comparison of complex I)
+    assert TR5(sin(x)**I) == sin(x)**I
+    assert TR5(sin(x)**(1+I)) == sin(x)**(1+I)
 
 
 def test_TR6():
     assert TR6(cos(x)**2) == -sin(x)**2 + 1
     assert TR6(cos(x)**-2) == cos(x)**(-2)
     assert TR6(cos(x)**4) == (-sin(x)**2 + 1)**2
+    # Test with complex exponent (issue: invalid comparison of complex I)
+    assert TR6(cos(x)**I) == cos(x)**I
+    assert TR6(cos(x)**(1+I)) == cos(x)**(1+I)
 
 
 def test_TR7():
