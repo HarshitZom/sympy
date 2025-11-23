@@ -389,3 +389,49 @@ def test_disambiguate():
     assert disambiguate(*t7) == (y*y_1, y_1)
     assert disambiguate(Dummy('x_1'), Dummy('x_1')
         ) == (x_1, Symbol('x_1_1'))
+
+
+def test_symbols_with_class_parameter():
+    """Test that cls parameter is properly passed when using extra parentheses."""
+    from sympy import Function
+    from sympy.core.function import UndefinedFunction
+
+    # Test with tuple of strings and cls=Function
+    q, u = symbols(('q:2', 'u:2'), cls=Function)
+    assert isinstance(q, tuple)
+    assert isinstance(u, tuple)
+    assert len(q) == 2
+    assert len(u) == 2
+
+    # Check that q[0], q[1], u[0], u[1] are UndefinedFunction instances
+    assert isinstance(q[0], UndefinedFunction)
+    assert isinstance(q[1], UndefinedFunction)
+    assert isinstance(u[0], UndefinedFunction)
+    assert isinstance(u[1], UndefinedFunction)
+
+    # Test with list
+    result = symbols(['f:2', 'g:2'], cls=Function)
+    assert isinstance(result, list)
+    assert len(result) == 2
+    assert isinstance(result[0], tuple)
+    assert isinstance(result[1], tuple)
+    assert isinstance(result[0][0], UndefinedFunction)
+    assert isinstance(result[1][0], UndefinedFunction)
+
+    # Test with Dummy class
+    d1, d2 = symbols(('d:2', 'e:2'), cls=Dummy)
+    assert isinstance(d1, tuple)
+    assert isinstance(d2, tuple)
+    assert isinstance(d1[0], Dummy)
+    assert isinstance(d1[1], Dummy)
+    assert isinstance(d2[0], Dummy)
+    assert isinstance(d2[1], Dummy)
+
+    # Test with Wild class
+    w1, w2 = symbols(('w:2', 'v:2'), cls=Wild)
+    assert isinstance(w1, tuple)
+    assert isinstance(w2, tuple)
+    assert isinstance(w1[0], Wild)
+    assert isinstance(w1[1], Wild)
+    assert isinstance(w2[0], Wild)
+    assert isinstance(w2[1], Wild)
