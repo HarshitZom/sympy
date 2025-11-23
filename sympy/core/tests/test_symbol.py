@@ -387,3 +387,19 @@ def test_disambiguate():
     assert disambiguate(*t7) == (y*y_1, y_1)
     assert disambiguate(Dummy('x_1'), Dummy('x_1')
         ) == (x_1, Symbol('x_1_1'))
+
+
+def test_no_dict():
+    # Test that Symbol instances don't have __dict__ attribute
+    # This ensures __slots__ optimization is working properly
+    # See issue about Symbol instances having __dict__ since 1.7
+    x = Symbol('x')
+    assert not hasattr(x, '__dict__'), "Symbol instances should not have __dict__"
+
+    # Test Dummy as well
+    d = Dummy('d')
+    assert not hasattr(d, '__dict__'), "Dummy instances should not have __dict__"
+
+    # Test Wild as well
+    w = Wild('w')
+    assert not hasattr(w, '__dict__'), "Wild instances should not have __dict__"
