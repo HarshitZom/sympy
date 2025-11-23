@@ -1,5 +1,9 @@
 from __future__ import print_function, division
 
+try:
+    import collections.abc as collections_abc
+except ImportError:
+    import collections as collections_abc
 import collections
 from sympy.core.add import Add
 from sympy.core.basic import Basic, Atom
@@ -2267,7 +2271,7 @@ class MatrixBase(MatrixDeterminant, MatrixArithmetic, MatrixOperations, MatrixPr
             cols = as_int(args[1])
 
             # Matrix(2, 2, lambda i, j: i+j)
-            if len(args) == 3 and isinstance(args[2], collections.Callable):
+            if len(args) == 3 and isinstance(args[2], collections_abc.Callable):
                 op = args[2]
                 flat_list = []
                 for i in range(rows):

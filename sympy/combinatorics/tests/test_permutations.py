@@ -349,7 +349,8 @@ def test_args():
     raises(ValueError, lambda: Permutation([[1, 2], 0]))
            # enclosing brackets needed on 0
     raises(ValueError, lambda: Permutation([1, 1, 0]))
-    raises(ValueError, lambda: Permutation([[1], [1, 2]]))
+    # Non-disjoint cycles are now allowed - they are composed left-to-right
+    assert Permutation([[1], [1, 2]]) == Permutation([0, 2, 1])
     raises(ValueError, lambda: Permutation([4, 5], size=10))  # where are 0-3?
     # but this is ok because cycles imply that only those listed moved
     assert Permutation(4, 5) == Permutation([0, 1, 2, 3, 5, 4])
@@ -419,3 +420,49 @@ def test_printing_non_cyclic():
     assert str(p3) == 'Permutation([0, 2, 1])'
     p4 = Permutation([0, 1, 3, 2, 4, 5, 6, 7])
     assert repr(p4) == 'Permutation([0, 1, 3, 2], size=8)'
+
+
+def test_non_disjoint_cycles():
+    # Test that non-disjoint cycles are composed left-to-right
+    Permutation.print_cyclic = False
+
+    # Applying the same cycle twice should give identity
+    p = Permutation([[0, 1], [0, 1]])
+    assert p.is_Identity
+
+    # Test basic composition: (1 2)(0 1) is equivalent to the 3-cycle (0 1 2)
+    # (1 2): 1->2, 2->1, 0->0
+    # Then (0 1): 0->1, 1->0, 2->2
+    # Composition: 0->0->1, 1->2->2, 2->1->0
+    # Result: 0->1, 1->2, 2->0 which is [1, 2, 0]
+    p1 = Permutation([[1, 2], [0, 1]])
+    p2 = Permutation([[0, 1, 2]])
+    assert p1.array_form == [1, 2, 0]
+    assert p2.array_form == [1, 2, 0]
+    assert p1 == p2
+
+    # Test with longer cycles: (0 1 2)(1 2 3)
+    # First cycle: 0->1, 1->2, 2->0
+    # Second cycle: 1->2, 2->3, 3->1
+    # Composition: 0->1->2, 1->2->3, 2->0->0, 3->1->1
+    # Result: 0->2, 1->3, 2->0, 3->1
+    p = Permutation([[0, 1, 2], [1, 2, 3]])
+    assert p.array_form == [2, 3, 0, 1]
+
+    # Test that order matters (left-to-right application)
+    # (0 1)(1 2) != (1 2)(0 1)
+    p1 = Permutation([[0, 1], [1, 2]])
+    p2 = Permutation([[1, 2], [0, 1]])
+    assert p1 != p2
+    # (0 1)(1 2): 0->1->2, 1->0->0, 2->2->1
+    assert p1.array_form == [2, 0, 1]
+    # (1 2)(0 1): 0->0->1, 1->2->2, 2->1->0
+    assert p2.array_form == [1, 2, 0]
+
+    # Test three overlapping cycles
+    p = Permutation([[0, 1], [1, 2], [2, 3]])
+    # (0 1): 0->1, 1->0, 2->2, 3->3
+    # (1 2): 0->1->2, 1->0->0, 2->2->1, 3->3
+    # (2 3): 0->2->3, 1->0->0, 2->1->1, 3->3->2
+    # Result: 0->3, 1->0, 2->1, 3->2
+    assert p.array_form == [3, 0, 1, 2]

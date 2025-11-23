@@ -897,8 +897,8 @@ class Permutation(Basic):
         temp = flatten(args)
         if has_dups(temp):
             if is_cycle:
-                raise ValueError('there were repeated elements; to resolve '
-                'cycles use Cycle%s.' % ''.join([str(tuple(c)) for c in args]))
+                # Non-disjoint cycles are allowed and will be composed left-to-right
+                pass
             else:
                 raise ValueError('there were repeated elements.')
         temp = set(temp)
