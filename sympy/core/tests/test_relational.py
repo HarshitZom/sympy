@@ -1,7 +1,7 @@
 from sympy.utilities.pytest import XFAIL, raises, warns_deprecated_sympy
 from sympy import (S, Symbol, symbols, nan, oo, I, pi, Float, And, Or,
     Not, Implies, Xor, zoo, sqrt, Rational, simplify, Function,
-    log, cos, sin, Add, Mul, Pow, floor, ceiling, trigsimp)
+    log, cos, sin, exp, Add, Mul, Pow, floor, ceiling, trigsimp)
 from sympy.core.compatibility import range, PY3
 from sympy.core.relational import (Relational, Equality, Unequality,
                                    GreaterThan, LessThan, StrictGreaterThan,
@@ -425,6 +425,28 @@ def test_univariate_relational_as_set():
         Interval(0, oo, True, True)
 
     assert (x**2 >= 4).as_set() == Interval(-oo, -2) + Interval(2, oo)
+
+
+def test_unsolvable_equation_as_set():
+    # Test that unsolvable equations return ConditionSet instead of raising NotImplementedError
+    # Issue: https://github.com/sympy/sympy/pull/17771
+    from sympy.sets.conditionset import ConditionSet
+    n = Symbol('n')
+    eq = Eq(n*cos(n) - 3*sin(n), 0)
+    result = eq.as_set()
+    assert isinstance(result, ConditionSet)
+    assert result == ConditionSet(n, Eq(n*cos(n) - 3*sin(n), 0), S.Reals)
+
+    # Test with real symbol
+    x_real = Symbol('x', real=True)
+    eq2 = Eq(x_real*cos(x_real) - 3*sin(x_real), 0)
+    result2 = eq2.as_set()
+    assert isinstance(result2, ConditionSet)
+
+    # Test with another transcendental equation
+    eq3 = Eq(exp(x) - x**2, 0)
+    result3 = eq3.as_set()
+    assert isinstance(result3, ConditionSet)
 
 
 @XFAIL
