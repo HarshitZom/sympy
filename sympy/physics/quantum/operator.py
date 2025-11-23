@@ -306,11 +306,30 @@ class IdentityOperator(Operator):
         return r'{\mathcal{I}}'
 
     def __mul__(self, other):
+        from sympy.functions.elementary.complexes import adjoint
 
         if isinstance(other, Operator):
             return other
 
+        # Handle Identity * Dagger(Operator)
+        if isinstance(other, adjoint):
+            if len(other.args) > 0 and isinstance(other.args[0], Operator):
+                return other
+
         return Mul(self, other)
+
+    def __rmul__(self, other):
+        from sympy.functions.elementary.complexes import adjoint
+
+        if isinstance(other, Operator):
+            return other
+
+        # Handle Dagger(Operator) * Identity
+        if isinstance(other, adjoint):
+            if len(other.args) > 0 and isinstance(other.args[0], Operator):
+                return other
+
+        return Mul(other, self)
 
     def _represent_default_basis(self, **options):
         if not self.N or self.N == oo:

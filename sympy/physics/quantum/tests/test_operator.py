@@ -102,6 +102,10 @@ def test_identity():
     assert qapply(I * O) == O
     assert qapply(O * I) == O
 
+    # Test Dagger(Operator) * Identity simplification
+    assert Dagger(O) * I == Dagger(O)
+    assert I * Dagger(O) == Dagger(O)
+
     for n in [2, 3, 5]:
         assert represent(IdentityOperator(n)) == eye(n)
 
