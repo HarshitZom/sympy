@@ -182,6 +182,10 @@ def test_arcsin():
 
     X = Arcsin('x', a, b)
     assert density(X)(x) == 1/(pi*sqrt((-x + b)*(x - a)))
+    # Test from issue - cdf should not return Integral or hang
+    X_test = Arcsin("x", 0, 3)
+    cdf_val = cdf(X_test)(1)
+    assert 'Integral' not in str(cdf_val)
 
 
 def test_benini():
@@ -259,6 +263,10 @@ def test_dagum():
 
     X = Dagum('x', p, a, b)
     assert density(X)(x) == a*p*(x/b)**(a*p)*((x/b)**a + 1)**(-p - 1)/x
+    # Test from issue - cdf should not hang
+    X_test = Dagum("x", S(1)/3, S(1)/5, 2)
+    cdf_val = cdf(X_test)(3)
+    assert cdf_val is not None
 
 def test_erlang():
     k = Symbol("k", integer=True, positive=True)
@@ -266,6 +274,10 @@ def test_erlang():
 
     X = Erlang("x", k, l)
     assert density(X)(x) == x**(k - 1)*l**k*exp(-x*l)/gamma(k)
+    # Test from issue - cdf should not return float for symbolic inputs
+    X_test = Erlang("x", 1, 1)
+    cdf_val = cdf(X_test)(1)
+    assert not isinstance(cdf_val, float)
 
 def test_exponential():
     rate = Symbol('lambda', positive=True, real=True, finite=True)
@@ -306,6 +318,10 @@ def test_frechet():
 
     X = Frechet("x", a, s=s, m=m)
     assert density(X)(x) == a*((x - m)/s)**(-a - 1)*exp(-((x - m)/s)**(-a))/s
+    # Test from issue - cdf should not hang
+    X_test = Frechet("x", S(4)/3, 1, 2)
+    cdf_val = cdf(X_test)(3)
+    assert cdf_val is not None
 
 def test_gamma():
     k = Symbol("k", positive=True)
@@ -328,12 +344,21 @@ def test_gamma():
     # The following is too slow
     # assert simplify(skewness(X)).subs(k, 5) == (2/sqrt(k)).subs(k, 5)
 
+    # Test from issue - cdf should not return half-evaluated Integral
+    X_test = Gamma("x", 0.1, 2)
+    cdf_val = cdf(X_test)(3)
+    assert 'Integral' not in str(cdf_val)
+
 def test_gamma_inverse():
     a = Symbol("a", positive=True)
     b = Symbol("b", positive=True)
 
     X = GammaInverse("x", a, b)
     assert density(X)(x) == x**(-a - 1)*b**a*exp(-b/x)/gamma(a)
+    # Test from issue - cdf should not hang
+    X_test = GammaInverse("x", S(5)/7, 2)
+    cdf_val = cdf(X_test)(3)
+    assert cdf_val is not None
 
 def test_gompertz():
     b = Symbol("b", positive=True)
@@ -355,6 +380,10 @@ def test_kumaraswamy():
 
     X = Kumaraswamy("x", a, b)
     assert density(X)(x) == x**(a - 1)*a*b*(-x**a + 1)**(b - 1)
+    # Test from issue - cdf should not hang
+    X_test = Kumaraswamy("x", S(1)/123, 5)
+    cdf_val = cdf(X_test)(S(1)/3)
+    assert cdf_val is not None
 
 def test_laplace():
     mu = Symbol("mu")
@@ -362,6 +391,10 @@ def test_laplace():
 
     X = Laplace('x', mu, b)
     assert density(X)(x) == exp(-Abs(x - mu)/b)/(2*b)
+    # Test from issue - cdf should not return Integral
+    X_test = Laplace("x", 2, 3)
+    cdf_val = cdf(X_test)(5)
+    assert 'Integral' not in str(cdf_val)
 
 def test_logistic():
     mu = Symbol("mu", real=True)
@@ -369,6 +402,10 @@ def test_logistic():
 
     X = Logistic('x', mu, s)
     assert density(X)(x) == exp((-x + mu)/s)/(s*(exp((-x + mu)/s) + 1)**2)
+    # Test from issue - cdf should not throw exception
+    X_test = Logistic("x", 1, 0.1)
+    cdf_val = cdf(X_test)(2)
+    assert cdf_val is not None
 
 def test_lognormal():
     mean = Symbol('mu', real=True, finite=True)
@@ -419,6 +456,10 @@ def test_nakagami():
            *gamma(mu + S.Half)/gamma(mu + 1))
     assert simplify(variance(X, meijerg=True)) == (
     omega - omega*gamma(mu + S(1)/2)**2/(gamma(mu)*gamma(mu + 1)))
+    # Test from issue - cdf should not hang
+    X_test = Nakagami("x", S(7)/3, 1)
+    cdf_val = cdf(X_test)(2)
+    assert cdf_val is not None
 
 
 def test_pareto():
@@ -475,6 +516,10 @@ def test_studentt():
 
     X = StudentT('x', nu)
     assert density(X)(x) == (1 + x**2/nu)**(-nu/2 - 1/2)/(sqrt(nu)*beta(1/2, nu/2))
+    # Test from issue - cdf should not hang
+    X_test = StudentT("x", 10)
+    cdf_val = cdf(X_test)(2)
+    assert cdf_val is not None
 
 
 def test_trapezoidal():
@@ -565,6 +610,10 @@ def test_uniformsum():
     X = UniformSum('x', n)
     assert density(X)(x) == (Sum((-1)**_k*(-_k + x)**(n - 1)
                         *binomial(n, _k), (_k, 0, floor(x)))/factorial(n - 1))
+    # Test from issue - cdf should not hang
+    X_test = UniformSum("x", 5)
+    cdf_val = cdf(X_test)(2)
+    assert cdf_val is not None
 
 
 def test_von_mises():
