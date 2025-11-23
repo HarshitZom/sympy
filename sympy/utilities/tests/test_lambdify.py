@@ -157,6 +157,39 @@ def test_mpmath_precision():
     mpmath.mp.dps = 100
     assert str(lambdify((), pi.evalf(100), 'mpmath')()) == str(pi.evalf(100))
 
+@conserve_mpmath_dps
+def test_mpmath_rational():
+    # Test that rational numbers are properly wrapped in mpmath.mpf
+    # to maintain full precision (issue #14971)
+    mpmath.mp.dps = 64
+
+    # Simple rational
+    f = lambdify(x, Rational(1, 3), 'mpmath')
+    result = f(0)
+    # With proper wrapping, we should get full precision
+    expected = mpmath.mpf(1) / mpmath.mpf(3)
+    assert abs(result - expected) < mpmath.mpf(10)**(-63)
+
+    # Rational in expression
+    f2 = lambdify(x, x + Rational(1, 3), 'mpmath')
+    result2 = f2(mpmath.mpf('2.0'))
+    expected2 = mpmath.mpf('2.0') + mpmath.mpf(1) / mpmath.mpf(3)
+    assert abs(result2 - expected2) < mpmath.mpf(10)**(-63)
+
+    # Negative rational
+    f3 = lambdify(x, x - Rational(232, 3), 'mpmath')
+    result3 = f3(mpmath.mpf('100.0'))
+    expected3 = mpmath.mpf('100.0') - mpmath.mpf(232) / mpmath.mpf(3)
+    assert abs(result3 - expected3) < mpmath.mpf(10)**(-63)
+
+    # Check that precision is actually maintained
+    # Without wrapping, 1/3 would be evaluated as Python float with ~16 digits
+    # With wrapping, it should maintain 64 digits of precision
+    f4 = lambdify(x, Rational(1, 3), 'mpmath')
+    result4_str = str(f4(0))
+    # Should have many more digits than Python's default float precision
+    assert len(result4_str.replace('.', '')) > 50
+
 #================== Test Translations ==============================
 # We can only check if all translated functions are valid. It has to be checked
 # by hand if they are complete.

@@ -331,6 +331,13 @@ class MpmathPrinter(PythonCodePrinter):
         args = str(tuple(map(int, e._mpf_)))
         return '{func}({args})'.format(func=self._module_format('mpmath.mpf'), args=args)
 
+    def _print_Rational(self, e):
+        # Wrap rationals in mpmath.mpf to maintain full precision
+        # Use string representation to avoid precision loss
+        return '{func}({p})/{func}({q})'.format(
+            func=self._module_format('mpmath.mpf'),
+            p=str(e.p),
+            q=str(e.q))
 
     def _print_uppergamma(self, e):
         return "{0}({1}, {2}, {3})".format(
