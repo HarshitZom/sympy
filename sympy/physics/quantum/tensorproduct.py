@@ -315,8 +315,28 @@ def tensor_product_simp_Mul(e):
     if not isinstance(e, Mul):
         return e
     c_part, nc_part = e.args_cnc()
+
+    # Expand any Pow expressions of TensorProducts in nc_part
+    expanded_nc_part = []
+    for item in nc_part:
+        if isinstance(item, Pow) and isinstance(item.base, TensorProduct):
+            if item.exp.is_Integer and item.exp.is_positive:
+                # Expand Pow(TensorProduct, n) to repeated multiplication
+                expanded_nc_part.extend([item.base] * int(item.exp))
+            else:
+                expanded_nc_part.append(item)
+        else:
+            expanded_nc_part.append(item)
+    nc_part = expanded_nc_part
+
     n_nc = len(nc_part)
-    if n_nc == 0 or n_nc == 1:
+    if n_nc == 0:
+        return e
+    if n_nc == 1:
+        # After expansion, still only one term
+        if nc_part != list(e.args_cnc()[1]):
+            # If expansion changed things, return the expanded form
+            return Mul(*c_part) * Mul(*nc_part)
         return e
     elif e.has(TensorProduct):
         current = nc_part[0]
@@ -382,6 +402,16 @@ def tensor_product_simp(e, **hints):
     if isinstance(e, Add):
         return Add(*[tensor_product_simp(arg) for arg in e.args])
     elif isinstance(e, Pow):
+        # If the base is a TensorProduct or contains TensorProducts, expand the power first
+        if e.exp.is_Integer and e.exp.is_positive:
+            if isinstance(e.base, TensorProduct):
+                # Expand TP(A,B)**n to TP(A**n, B**n)
+                return TensorProduct(*[arg**e.exp for arg in e.base.args])
+            elif isinstance(e.base, Mul) and e.base.has(TensorProduct):
+                # Expand the power as repeated multiplication
+                expanded = Mul(*[e.base for _ in range(int(e.exp))])
+                return tensor_product_simp(expanded)
+        # For other cases, simplify base and raise to power
         return tensor_product_simp(e.base) ** e.exp
     elif isinstance(e, Mul):
         return tensor_product_simp_Mul(e)

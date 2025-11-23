@@ -9,6 +9,7 @@ from sympy.physics.quantum.qubit import Qubit, QubitBra
 from sympy.physics.quantum.operator import OuterProduct
 from sympy.physics.quantum.density import Density
 from sympy.core.trace import Tr
+from sympy.physics.paulialgebra import Pauli
 
 A, B, C = symbols('A,B,C', commutative=False)
 x = symbols('x')
@@ -105,3 +106,31 @@ def test_eval_trace():
                         1.0*A*Dagger(C)*Tr(B*Dagger(D)) +
                         1.0*C*Dagger(A)*Tr(D*Dagger(B)) +
                         1.0*C*Dagger(C)*Tr(D*Dagger(D)))
+
+
+def test_tensor_product_powers():
+    """Test that powers of TensorProducts are correctly simplified."""
+    # Test with scalar arguments
+    t1 = TP(1, 1) * TP(1, 1)
+    assert tensor_product_simp(t1) == TP(1, 1)
+
+    # Test with non-commutative symbols
+    assert tensor_product_simp(TP(A, B)**2) == TP(A*A, B*B)
+    assert tensor_product_simp(TP(A, B) * TP(A, B)) == TP(A*A, B*B)
+
+    # Test with mixed products
+    assert tensor_product_simp(TP(A, B) * TP(C, A)) == TP(A*C, B*A)
+
+    # Test with higher powers
+    assert tensor_product_simp(TP(A, B)**3) == TP(A**3, B**3)
+
+    # Test combination of different approaches should give same result
+    result1 = tensor_product_simp(TP(A, B) * TP(A, B) * TP(A, B))
+    result2 = tensor_product_simp(TP(A, B)**3)
+    assert result1 == result2
+
+    # Test with Pauli matrices (issue example)
+    # Pauli(3)**2 = 1 (identity), so TP(1, Pauli(3))**2 should simplify
+    t2 = TP(1, Pauli(3)) * TP(1, Pauli(3))
+    expected = TP(1, Pauli(3)*Pauli(3))
+    assert tensor_product_simp(t2) == expected
