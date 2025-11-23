@@ -272,6 +272,15 @@ def test_coth():
 
     assert coth(k*pi*I) == -cot(k*pi)*I
 
+    # Test issue with coth(log(tan(x))).subs(x, n) for certain integral values
+    # This tests the _peeloff_ipi path in coth.eval()
+    e = coth(log(tan(x)))
+    # These values previously caused NameError: name 'cotm' is not defined
+    for val in [2, 3, 5, 6, 8, 9, 11, 12, 13, 15, 18]:
+        result = e.subs(x, val)
+        # Just verify no NameError is raised, result may be numeric or symbolic
+        assert result is not None
+
 
 def test_coth_series():
     x = Symbol('x')
