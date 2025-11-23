@@ -673,8 +673,17 @@ def test_latex_derivatives():
 
 
 def test_latex_subs():
+    # Test that Subs expressions parenthesize their content when precedence < Mul
     assert latex(Subs(x*y, (
         x, y), (1, 2))) == r'\left. x y \right|_{\substack{ x=1\\ y=2 }}'
+    # Test that expressions with lower precedence (like Add) get parenthesized
+    # to avoid ambiguity when Subs is used in multiplication
+    assert latex(3*Subs(-x + y, (x,), (1,))) == \
+        r'3 \left. \left(- x + y\right) \right|_{\substack{ x=1 }}'
+    # Test that standalone Add expressions in Subs also get parenthesized
+    # for consistency and clarity
+    assert latex(Subs(x + y, (x,), (1,))) == \
+        r'\left. \left(x + y\right) \right|_{\substack{ x=1 }}'
 
 
 def test_latex_integrals():

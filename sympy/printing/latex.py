@@ -698,7 +698,10 @@ class LatexPrinter(Printer):
 
     def _print_Subs(self, subs):
         expr, old, new = subs.args
-        latex_expr = self._print(expr)
+        # Parenthesize the expression to avoid ambiguity when Subs is used
+        # in multiplication or other operations. Use Mul precedence with strict=True
+        # so only expressions with precedence lower than Mul (like Add) get parenthesized
+        latex_expr = self.parenthesize(expr, PRECEDENCE["Mul"], strict=True)
         latex_old = (self._print(e) for e in old)
         latex_new = (self._print(e) for e in new)
         latex_subs = r'\\ '.join(
