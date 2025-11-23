@@ -219,3 +219,66 @@ def test_literal_evalf_is_number_is_zero_is_comparable():
     assert n.is_comparable is False
     assert n.n(2).is_comparable is False
     assert n.n(2).n(2).is_comparable
+
+
+def test_rich_comparison_with_unknown_type():
+    """Test that comparison with unknown types returns NotImplemented,
+    allowing the other object's comparison method to be called.
+
+    This ensures symmetric comparison relations when implementing custom
+    classes that can be compared with sympy objects.
+    """
+    from sympy import symbols, Basic, Integer, Float, Rational, pi
+
+    # Define a custom class that implements comparison with sympy objects
+    class CustomComparable:
+        def __init__(self, value):
+            self.value = value
+
+        def __eq__(self, other):
+            # This method should be called when sympy_obj == custom_obj
+            if isinstance(other, Basic):
+                # Compare with the custom logic
+                if hasattr(other, 'is_Integer') and other.is_Integer:
+                    return self.value == int(other)
+                if hasattr(other, 'is_Float') and other.is_Float:
+                    return self.value == float(other)
+                if hasattr(other, 'is_Rational') and other.is_Rational:
+                    return self.value == float(other)
+            return NotImplemented
+
+        def __ne__(self, other):
+            result = self.__eq__(other)
+            if result is NotImplemented:
+                return NotImplemented
+            return not result
+
+    # Test with Integer
+    x = Integer(5)
+    custom = CustomComparable(5)
+
+    # Both directions should work the same way
+    assert custom == x  # CustomComparable.__eq__ is called
+    assert x == custom  # Integer.__eq__ returns NotImplemented, then CustomComparable.__eq__ is called
+
+    # Test inequality
+    custom2 = CustomComparable(10)
+    assert custom2 != x
+    assert x != custom2
+
+    # Test with Float
+    f = Float(3.14)
+    custom_float = CustomComparable(3.14)
+    assert custom_float == f
+    assert f == custom_float
+
+    # Test with Rational
+    r = Rational(1, 2)
+    custom_rational = CustomComparable(0.5)
+    assert custom_rational == r
+    assert r == custom_rational
+
+    # Test that incompatible types still return False when both return NotImplemented
+    custom3 = CustomComparable(100)
+    assert not (custom3 == pi)  # Both return NotImplemented, final result is False
+    assert custom3 != pi
