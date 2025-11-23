@@ -1110,6 +1110,14 @@ class EvaluateFalseTransformer(ast.NodeTransformer):
         ast.BitAnd: 'And',
         ast.BitXor: 'Not',
     }
+    comparisons = {
+        ast.Eq: 'Eq',
+        ast.NotEq: 'Ne',
+        ast.Lt: 'Lt',
+        ast.LtE: 'Le',
+        ast.Gt: 'Gt',
+        ast.GtE: 'Ge',
+    }
     functions = (
         'Abs', 'im', 're', 'sign', 'arg', 'conjugate',
         'acos', 'acot', 'acsc', 'asec', 'asin', 'atan',
@@ -1191,6 +1199,24 @@ class EvaluateFalseTransformer(ast.NodeTransformer):
         if isinstance(node.func, ast.Name) and node.func.id in self.functions:
             new_node.keywords.append(ast.keyword(arg='evaluate', value=ast.NameConstant(value=False, ctx=ast.Load())))
         return new_node
+
+    def visit_Compare(self, node):
+        # Handle comparison operators (e.g., <, >, <=, >=, ==, !=)
+        # Convert them to SymPy relational functions with evaluate=False
+        if len(node.ops) == 1 and node.ops[0].__class__ in self.comparisons:
+            sympy_class = self.comparisons[node.ops[0].__class__]
+            left = self.visit(node.left)
+            right = self.visit(node.comparators[0])
+
+            new_node = ast.Call(
+                func=ast.Name(id=sympy_class, ctx=ast.Load()),
+                args=[left, right],
+                keywords=[ast.keyword(arg='evaluate', value=ast.NameConstant(value=False, ctx=ast.Load()))],
+                starargs=None,
+                kwargs=None
+            )
+            return new_node
+        return self.generic_visit(node)
 
 
 _transformation = {  # items can be added but never re-ordered

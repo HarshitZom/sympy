@@ -7,6 +7,7 @@ import types
 
 from sympy.assumptions import Q
 from sympy.core import Symbol, Function, Float, Rational, Integer, I, Mul, Pow, Eq
+from sympy.core.relational import Lt, Le, Gt, Ge, Ne
 from sympy.functions import exp, factorial, factorial2, sin, Min, Max
 from sympy.logic import And
 from sympy.series import Limit
@@ -216,6 +217,32 @@ def test_issue_10773():
     }
     for text, result in inputs.items():
         assert parse_expr(text, evaluate=False) == parse_expr(result, evaluate=False)
+
+
+def test_relational_evaluate_false():
+    # Test that evaluate=False parameter works with relational operators
+    # Issue: The evaluate=False parameter was being ignored for relationals
+    x = Symbol('x')
+
+    # Test that relationals don't evaluate to True/False when evaluate=False
+    assert parse_expr('1 < 2', evaluate=False) == Lt(1, 2, evaluate=False)
+    assert parse_expr('1 > 2', evaluate=False) == Gt(1, 2, evaluate=False)
+    assert parse_expr('1 <= 2', evaluate=False) == Le(1, 2, evaluate=False)
+    assert parse_expr('1 >= 2', evaluate=False) == Ge(1, 2, evaluate=False)
+    assert parse_expr('1 == 2', evaluate=False) == Eq(1, 2, evaluate=False)
+    assert parse_expr('1 != 2', evaluate=False) == Ne(1, 2, evaluate=False)
+
+    # Test with variables
+    assert parse_expr('x < 2', evaluate=False) == Lt(x, 2, evaluate=False)
+    assert parse_expr('x > 2', evaluate=False) == Gt(x, 2, evaluate=False)
+
+    # Test that string representation shows unevaluated form
+    assert str(parse_expr('1 < 2', evaluate=False)) == '1 < 2'
+    assert str(parse_expr('1 > 2', evaluate=False)) == '1 > 2'
+
+    # Test that evaluate=True still evaluates (default behavior)
+    assert parse_expr('1 < 2', evaluate=True) == True
+    assert parse_expr('1 > 2', evaluate=True) == False
 
 
 def test_split_symbols():
