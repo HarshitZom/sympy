@@ -491,6 +491,10 @@ def test_Rational():
 
     assert sstr(Rational(2, 3), sympy_integers=True) == "S(2)/3"
     assert sstr(Symbol("x")**Rational(2, 3), sympy_integers=True) == "x**(S(2)/3)"
+    # Test for issue with sympy_integers not being respected in subexpressions
+    assert sstr(x + S(1)/2, sympy_integers=True) == "x + S(1)/2"
+    assert sstr(Eq(x, S(1)/2), sympy_integers=True) == "Eq(x, S(1)/2)"
+    assert sstr(Limit(x, x, S(1)/2), sympy_integers=True) == "Limit(x, x, S(1)/2)"
 
 
 def test_Float():
