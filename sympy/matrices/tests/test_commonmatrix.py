@@ -201,6 +201,69 @@ def test_col_insert():
         l.insert(i, 4)
         assert flatten(zeros_Shaping(3).col_insert(i, c4).row(0).tolist()) == l
 
+def test_col_insert_multiple_cols():
+    # Test inserting multiple columns at various positions
+    # This is a regression test for the bug where col_insert would
+    # incorrectly map the remaining columns when inserting multiple columns
+
+    # Test case from issue: 6x6 identity with 6x2 matrix inserted at position 3
+    M = eye_Shaping(6)
+    V = ShapingOnlyMatrix(6, 2, lambda i, j: 2)
+    result = M.col_insert(3, V)
+
+    # Result should be 6x8
+    assert result.shape == (6, 8)
+
+    # Check first 3 columns (original columns 0-2)
+    for i in range(6):
+        for j in range(3):
+            expected = 1 if i == j else 0
+            assert result[i, j] == expected, f"Failed at position ({i}, {j})"
+
+    # Check inserted columns 3-4 (should all be 2)
+    for i in range(6):
+        for j in range(3, 5):
+            assert result[i, j] == 2, f"Failed at position ({i}, {j})"
+
+    # Check last 3 columns (original columns 3-5)
+    for i in range(6):
+        for j in range(5, 8):
+            original_col = j - 2  # Map back to original column (subtract inserted columns)
+            expected = 1 if i == original_col else 0
+            assert result[i, j] == expected, f"Failed at position ({i}, {j})"
+
+    # Additional test: insert at the beginning
+    M2 = eye_Shaping(3)
+    V2 = ShapingOnlyMatrix(3, 2, lambda i, j: 5)
+    result2 = M2.col_insert(0, V2)
+
+    assert result2.shape == (3, 5)
+    # First 2 columns should be 5s
+    for i in range(3):
+        for j in range(2):
+            assert result2[i, j] == 5
+    # Last 3 columns should be identity
+    for i in range(3):
+        for j in range(2, 5):
+            expected = 1 if i == (j - 2) else 0
+            assert result2[i, j] == expected
+
+    # Additional test: insert at the end
+    M3 = eye_Shaping(3)
+    V3 = ShapingOnlyMatrix(3, 2, lambda i, j: 7)
+    result3 = M3.col_insert(3, V3)
+
+    assert result3.shape == (3, 5)
+    # First 3 columns should be identity
+    for i in range(3):
+        for j in range(3):
+            expected = 1 if i == j else 0
+            assert result3[i, j] == expected
+    # Last 2 columns should be 7s
+    for i in range(3):
+        for j in range(3, 5):
+            assert result3[i, j] == 7
+
 def test_extract():
     m = ShapingOnlyMatrix(4, 3, lambda i, j: i*3 + j)
     assert m.extract([0, 1, 3], [0, 1]) == Matrix(3, 2, [0, 1, 3, 4, 9, 10])
