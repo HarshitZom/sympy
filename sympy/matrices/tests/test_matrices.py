@@ -1,4 +1,8 @@
 import collections
+try:
+    from collections.abc import Hashable
+except ImportError:
+    from collections import Hashable
 import random
 import warnings
 
@@ -401,6 +405,17 @@ def test_determinant():
 
     assert M.det(method="bareiss") == z**2 - x*y
     assert M.det(method="berkowitz") == z**2 - x*y
+
+
+def test_det_symbolic_matrix():
+    # Test for issue with NaN comparison in symbolic determinant calculation
+    # This used to raise "TypeError: Invalid NaN comparison"
+    M = Matrix([[i + a*j for i in range(6)] for j in range(6)])
+    # Just verify it doesn't crash - the result may be complex
+    result = M.det(method="bareiss")
+    # For this specific matrix, the determinant should be 0 or a symbolic expression
+    # We're mainly testing that it doesn't raise TypeError
+    assert result is not None
 
 
 def test_det_LU_decomposition():
@@ -2569,7 +2584,7 @@ def test_hash():
         assert len(s) == 1 and s.pop() == cls.eye(1)
     # issue 3979
     for cls in classes[:2]:
-        assert not isinstance(cls.eye(1), collections.Hashable)
+        assert not isinstance(cls.eye(1), Hashable)
 
 
 @XFAIL

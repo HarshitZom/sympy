@@ -1,6 +1,10 @@
 from __future__ import print_function, division
 
 import collections
+try:
+    from collections.abc import Callable
+except ImportError:
+    from collections import Callable
 from mpmath.libmp.libmpf import prec_to_dps
 from sympy.assumptions.refine import refine
 from sympy.core.add import Add
@@ -2057,7 +2061,7 @@ class MatrixBase(MatrixDeprecated,
                                  "Both dimensions must be positive".format(rows, cols))
 
             # Matrix(2, 2, lambda i, j: i+j)
-            if len(args) == 3 and isinstance(args[2], collections.Callable):
+            if len(args) == 3 and isinstance(args[2], Callable):
                 op = args[2]
                 flat_list = []
                 for i in range(rows):
