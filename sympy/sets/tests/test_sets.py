@@ -188,6 +188,13 @@ def test_Complement():
     assert S.Reals - Union(S.Naturals, FiniteSet(pi)) == \
             Intersection(S.Reals - S.Naturals, S.Reals - FiniteSet(pi))
 
+    # Test Complement with mixture of Symbols and numbers
+    a = FiniteSet(x, y, 2)
+    b = Interval(-10, 10)
+    result = Complement(a, b)
+    # 2 should be removed as it's in the interval, but x and y should remain in a Complement
+    assert result == Complement(FiniteSet(x, y), Interval(-10, 10), evaluate=False)
+
 def test_complement():
     assert Interval(0, 1).complement(S.Reals) == \
         Union(Interval(-oo, 0, True, True), Interval(1, oo, True, True))

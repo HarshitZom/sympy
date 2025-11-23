@@ -1000,7 +1000,21 @@ class Interval(Set, EvalfMixin):
 
         if isinstance(other, FiniteSet):
             nums = [m for m in other.args if m.is_number]
-            if nums == []:
+            non_nums = [m for m in other.args if not m.is_number]
+            if nums == [] and non_nums == []:
+                return None
+
+            # If we have a mixture of numbers and non-numbers, we need to handle them separately
+            if nums and non_nums:
+                # Remove numbers that are definitely in the interval
+                nums_not_in_interval = FiniteSet(*[m for m in nums if self.contains(m) != True])
+                # For non-numeric elements, we can't determine membership so keep complement
+                if nums_not_in_interval:
+                    return Complement(nums_not_in_interval + FiniteSet(*non_nums), self, evaluate=False)
+                else:
+                    return Complement(FiniteSet(*non_nums), self, evaluate=False)
+            elif non_nums and not nums:
+                # Only non-numeric elements - can't determine membership, return None to keep complement
                 return None
 
         return Set._complement(self, other)
