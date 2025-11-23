@@ -112,7 +112,7 @@ class SparseNDimArray(NDimArray):
     def __iter__(self):
         def iterator():
             for i in range(self._loop_size):
-                yield self[i]
+                yield self._sparse_array.get(i, S.Zero)
         return iterator()
 
     def reshape(self, *newshape):
@@ -130,7 +130,7 @@ class ImmutableSparseNDimArray(SparseNDimArray, ImmutableNDimArray):
 
         shape, flat_list = cls._handle_ndarray_creation_inputs(iterable, shape, **kwargs)
         shape = Tuple(*map(_sympify, shape))
-        loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 0
+        loop_size = functools.reduce(lambda x,y: x*y, shape, 1)
 
         # Sparse array:
         if isinstance(flat_list, (dict, Dict)):
@@ -167,7 +167,7 @@ class MutableSparseNDimArray(MutableNDimArray, SparseNDimArray):
         self = object.__new__(cls)
         self._shape = shape
         self._rank = len(shape)
-        self._loop_size = functools.reduce(lambda x,y: x*y, shape) if shape else 0
+        self._loop_size = functools.reduce(lambda x,y: x*y, shape, 1)
 
         # Sparse array:
         if isinstance(flat_list, (dict, Dict)):
