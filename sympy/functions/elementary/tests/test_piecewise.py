@@ -80,6 +80,11 @@ def test_piecewise1():
     assert pwise.subs(x, 2) == 1
     assert pwise.subs(x, 7) == 0
 
+    # Test that Contains.as_set() returns the set correctly for Piecewise
+    # This should not raise AttributeError about as_relational
+    pwise2 = Piecewise((6, Contains(x, S.Reals)), (7, True))
+    assert pwise2 == Piecewise((6, Contains(x, S.Reals)), (7, True))
+
     # Test subs
     p = Piecewise((-1, x < -1), (x**2, x < 0), (log(x), x >= 0))
     p_x2 = Piecewise((-1, x**2 < -1), (x**4, x**2 < 0), (log(x**2), x**2 >= 0))

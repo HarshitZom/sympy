@@ -45,4 +45,17 @@ class Contains(BooleanFunction):
             isinstance(i, (Eq, Ne))])
 
     def as_set(self):
-        raise NotImplementedError()
+        """
+        Return the set that the element is being tested for membership in.
+
+        Examples
+        ========
+
+        >>> from sympy import Symbol, S, Contains
+        >>> x = Symbol('x')
+        >>> Contains(x, S.Reals).as_set()
+        Reals
+        >>> Contains(x, S.Integers).as_set()
+        Integers
+        """
+        return self.args[1]
