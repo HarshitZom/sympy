@@ -665,7 +665,13 @@ class LatexPrinter(Printer):
         # issue #12886: add parentheses around superscripts raised
         # to powers
         base = self.parenthesize(expr.base, PRECEDENCE['Pow'])
+        # Check if the base expression itself contains a superscript at the top level
+        # (not nested within parentheses). This is needed for operators like
+        # CreateBoson/CreateFermion with dagger superscripts.
         if expr.base.is_Symbol:
+            base = self.parenthesize_super(base)
+        elif not (base.startswith(r'\left(') and base.endswith(r'\right)')):
+            # Only check for top-level superscripts if not already parenthesized
             base = self.parenthesize_super(base)
         elif (isinstance(expr.base, Derivative)
             and base.startswith(r'\left(')

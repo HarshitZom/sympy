@@ -1266,3 +1266,31 @@ def test_canonical_ordering_AntiSymmetricTensor():
     # formerly, the left gave either the left or the right
     assert AntiSymmetricTensor(v, (k, l), (d, c)
         ) == -AntiSymmetricTensor(v, (l, k), (d, c))
+
+
+def test_operator_latex_power():
+    r"""Test LaTeX rendering of powers of creation/annihilation operators.
+
+    This tests the fix for issue where operators with superscripts (like dagger)
+    were not properly grouped when raised to a power, resulting in double
+    superscripts like b^\dagger_{0}^{2} instead of {b^\dagger_{0}}^{2}.
+    """
+    # Test bosonic operators
+    a = Symbol('0')
+    assert latex(Bd(a)**2) == r'\left(b^\dagger_{0}\right)^{2}'
+    assert latex(Bd(a)**2, parenthesize_super=False) == r'{b^\dagger_{0}}^{2}'
+    assert latex(B(a)**2) == r'b_{0}^{2}'  # No superscript, so no special handling
+
+    # Test fermionic operators
+    b = Symbol('a', above_fermi=True)
+    assert latex(Fd(b)**2) == r'\left(a^\dagger_{a}\right)^{2}'
+    assert latex(Fd(b)**2, parenthesize_super=False) == r'{a^\dagger_{a}}^{2}'
+    assert latex(F(b)**2) == r'a_{a}^{2}'  # No superscript, so no special handling
+
+    # Test in commutators (the original reported issue)
+    assert latex(Commutator(Bd(a)**2, B(a))) == r'- \left[b_{0},\left(b^\dagger_{0}\right)^{2}\right]'
+    assert latex(Commutator(Bd(a)**2, B(a)), parenthesize_super=False) == r'- \left[b_{0},{b^\dagger_{0}}^{2}\right]'
+
+    # Test higher powers
+    assert latex(Bd(a)**3, parenthesize_super=False) == r'{b^\dagger_{0}}^{3}'
+    assert latex(Fd(b)**3, parenthesize_super=False) == r'{a^\dagger_{a}}^{3}'
