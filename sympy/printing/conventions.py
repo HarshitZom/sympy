@@ -9,6 +9,16 @@ from sympy import Derivative
 
 _name_with_digits_p = re.compile(r'^([a-zA-Z]+)([0-9]+)$')
 
+# Greek letter names that should have trailing digits split when used as subscripts/superscripts
+_greek_names = (
+    'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta', 'theta',
+    'iota', 'kappa', 'lambda', 'lamda', 'mu', 'nu', 'xi', 'omicron', 'pi',
+    'rho', 'sigma', 'tau', 'upsilon', 'phi', 'chi', 'psi', 'omega',
+    'Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta',
+    'Iota', 'Kappa', 'Lambda', 'Lamda', 'Mu', 'Nu', 'Xi', 'Omicron', 'Pi',
+    'Rho', 'Sigma', 'Tau', 'Upsilon', 'Phi', 'Chi', 'Psi', 'Omega',
+)
+
 
 def split_super_sub(text):
     """Split a symbol name into a name, superscripts and subscripts
@@ -66,6 +76,20 @@ def split_super_sub(text):
     if m:
         name, sub = m.groups()
         subs.insert(0, sub)
+
+    # Apply the same logic to subscripts and superscripts, but only for Greek letter names
+    # This handles cases like 'x_omega0' where 'omega0' should be split into 'omega' and '0'
+    # but preserves cases like 'x_a_b1' where 'b1' should stay as is
+    def split_if_greek(s):
+        m = _name_with_digits_p.match(s)
+        if m:
+            letter_part, digit_part = m.groups()
+            if letter_part in _greek_names:
+                return (letter_part, digit_part)
+        return (s,)
+
+    subs = [item for s in subs for item in split_if_greek(s)]
+    supers = [item for s in supers for item in split_if_greek(s)]
 
     return name, supers, subs
 

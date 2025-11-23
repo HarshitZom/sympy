@@ -319,6 +319,24 @@ def test_missing_in_2X_issue_9047():
     assert upretty( Symbol('F_t') ) == 'Fₜ'
 
 
+def test_upretty_greek_subscripts_with_digits():
+    # Test Greek letters with trailing digits in base name
+    assert upretty( Symbol('omega0') ) == 'ω₀'
+    assert upretty( Symbol('omega_0') ) == 'ω₀'
+    assert upretty( Symbol('alpha123') ) == 'α₁₂₃'
+    assert upretty( Symbol('beta0') ) == 'β₀'
+
+    # Test subscripts containing Greek letters with digits
+    # These should split the Greek name and digits properly
+    assert upretty( Symbol('F_alpha0') ) == 'Fₐₗₚₕₐ ₀'
+    assert upretty( Symbol('F_beta0') ) == 'Fᵦ ₀'
+    assert upretty( Symbol('x_alpha1') ) == 'xₐₗₚₕₐ ₁'
+
+    # Test with 'j' subscript (newly added)
+    assert upretty( Symbol('F_j') ) == 'Fⱼ'
+    assert upretty( Symbol('x_j0') ) == 'xⱼ₀'
+
+
 def test_upretty_modifiers():
     # Accents
     assert upretty( Symbol('Fmathring') ) == 'F̊'

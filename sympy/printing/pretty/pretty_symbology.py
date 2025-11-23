@@ -176,7 +176,7 @@ sub = {}    # symb -> subscript symbol
 sup = {}    # symb -> superscript symbol
 
 # latin subscripts
-for l in 'aeioruvxhklmnpst':
+for l in 'aeioruvxhklmnpstj':
     sub[l] = LSUB(l)
 
 for l in 'in':
