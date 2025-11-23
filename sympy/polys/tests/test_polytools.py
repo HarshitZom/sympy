@@ -1444,6 +1444,18 @@ def test_Poly_clear_denoms():
     assert coeff == 3 and poly == Poly(
         x + 3*sqrt(2), x, domain='EX') and poly.get_domain() == EX
 
+    # Test that zero polynomial is properly handled (issue #17990)
+    # The result should have an empty list representation, not [EX(0)]
+    coeff, poly = Poly(0, x, domain='EX').clear_denoms()
+    assert coeff == 1 and poly == Poly(0, x, domain='EX')
+    assert poly.is_zero is True
+    assert poly.rep.rep == []  # Check internal representation is []
+
+    # Test terms_gcd, primitive, and as_expr work correctly with zero poly from clear_denoms
+    assert poly.terms_gcd() == ((0,), Poly(0, x, domain='EX'))
+    assert poly.primitive() == (0, Poly(0, x, domain='EX'))
+    assert poly.as_expr() == 0
+
 
 def test_Poly_rat_clear_denoms():
     f = Poly(x**2/y + 1, x)
