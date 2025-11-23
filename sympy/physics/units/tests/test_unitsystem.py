@@ -2,6 +2,7 @@ from sympy.physics.units import DimensionSystem, joule, second, ampere
 
 from sympy.core.numbers import Rational
 from sympy.core.singleton import S
+from sympy.functions import exp, sin, cos, log
 from sympy.physics.units.definitions import c, kg, m, s
 from sympy.physics.units.definitions.dimension_definitions import length, time
 from sympy.physics.units.quantities import Quantity
@@ -84,3 +85,49 @@ def test_derived_units_must_exist_in_unit_system():
             units = preferred_unit.atoms(Quantity)
             for unit in units:
                 assert unit in unit_system._units, f"Unit {unit} is not in unit system {unit_system}"
+
+
+def test_collect_factor_and_dimension_with_functions():
+    """Test that _collect_factor_and_dimension correctly handles functions with dimensionless arguments."""
+    from sympy.physics.units import ohm, farad
+    from sympy.physics.units.systems.si import SI
+    from sympy.physics.units.dimensions import Dimension
+
+    # second / (ohm * farad) is dimensionless (time/RC = 1)
+    expr = second / (ohm * farad)
+    factor, dim = SI._collect_factor_and_dimension(expr)
+    assert SI.get_dimension_system().is_dimensionless(dim)
+
+    # Test exp() with dimensionless argument
+    exp_expr = exp(expr)
+    exp_factor, exp_dim = SI._collect_factor_and_dimension(exp_expr)
+    assert SI.get_dimension_system().is_dimensionless(exp_dim)
+    assert exp_dim == Dimension(1)
+
+    # Test that exp() can be added to dimensionless numbers
+    add_expr = 100 + exp(expr)
+    add_factor, add_dim = SI._collect_factor_and_dimension(add_expr)
+    assert SI.get_dimension_system().is_dimensionless(add_dim)
+
+    # Test other transcendental functions
+    sin_expr = sin(expr)
+    sin_factor, sin_dim = SI._collect_factor_and_dimension(sin_expr)
+    assert SI.get_dimension_system().is_dimensionless(sin_dim)
+
+    cos_expr = cos(expr)
+    cos_factor, cos_dim = SI._collect_factor_and_dimension(cos_expr)
+    assert SI.get_dimension_system().is_dimensionless(cos_dim)
+
+    log_expr = log(expr)
+    log_factor, log_dim = SI._collect_factor_and_dimension(log_expr)
+    assert SI.get_dimension_system().is_dimensionless(log_dim)
+
+    # Test nested functions
+    nested_expr = exp(sin(expr))
+    nested_factor, nested_dim = SI._collect_factor_and_dimension(nested_expr)
+    assert SI.get_dimension_system().is_dimensionless(nested_dim)
+
+    # Test complex expression
+    complex_expr = 100 + exp(expr) + sin(expr) * cos(expr)
+    complex_factor, complex_dim = SI._collect_factor_and_dimension(complex_expr)
+    assert SI.get_dimension_system().is_dimensionless(complex_dim)

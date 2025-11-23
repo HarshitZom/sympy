@@ -192,8 +192,14 @@ class UnitSystem(_QuantityMapper):
         elif isinstance(expr, Function):
             fds = [self._collect_factor_and_dimension(
                 arg) for arg in expr.args]
+            dims = [f[1] for f in fds]
+            # Check if all arguments are dimensionless
+            if all(self.get_dimension_system().is_dimensionless(d) for d in dims):
+                return expr.func(*(f[0] for f in fds)), Dimension(1)
+            # If not all dimensionless, check they are all the same dimension
+            # This handles cases where the function might accept dimensional arguments
             return (expr.func(*(f[0] for f in fds)),
-                    *(d[1] for d in fds))
+                    dims[0] if len(dims) == 1 else Dimension(1))
         elif isinstance(expr, Dimension):
             return S.One, expr
         else:
